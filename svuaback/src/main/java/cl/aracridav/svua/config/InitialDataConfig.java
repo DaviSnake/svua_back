@@ -1,0 +1,57 @@
+package cl.aracridav.svua.config;
+
+import java.time.LocalDateTime;
+
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import cl.aracridav.svua.model.Empresa;
+import cl.aracridav.svua.model.Usuario;
+import cl.aracridav.svua.model.enums.RolUsuario;
+import cl.aracridav.svua.model.enums.TipoPlan;
+import cl.aracridav.svua.repository.EmpresaRepository;
+import cl.aracridav.svua.repository.UsuarioRepository;
+
+@Configuration
+public class InitialDataConfig {
+
+    @Bean
+    CommandLineRunner initData(EmpresaRepository empresaRepo,
+                               UsuarioRepository usuarioRepo,
+                               PasswordEncoder encoder) {
+        return args -> {
+
+            if (empresaRepo.count() == 0) {
+
+                Empresa empresa = new Empresa();
+                empresa.setNombre("Casa Matriz SPA");
+                empresa.setRut("99.999.999-9");
+                empresa.setEmailContacto("contacto@casamatriz.cl");
+                empresa.setTelefono("+56912345678");
+                empresa.setDireccion("Av. Casa Matriz 1234");
+                empresa.setTipoPlan(TipoPlan.PROPIETARIO);
+                empresa.setMaxUsuarios(999);
+                empresa.setMaxActivos(999);
+                empresa.setActiva(true);
+                empresa.setFechaCreacion(LocalDateTime.now());
+                empresaRepo.save(empresa);
+
+                Usuario usuario = new Usuario();
+                usuario.setNombre("Admin Sistema");
+                usuario.setEmail("admin@admin.com");
+                usuario.setPassword(encoder.encode("Admin123*"));
+                usuario.setRol(RolUsuario.SUPER_ADMIN);
+                usuario.setActivo(true);
+                usuario.setEmpresa(empresa);
+
+                usuarioRepo.save(usuario);
+
+                System.out.println("✅ EMPRESA creada automáticamente");
+                System.out.println("✅ SUPER_ADMIN creado automáticamente");
+            }
+        };
+    }
+
+}

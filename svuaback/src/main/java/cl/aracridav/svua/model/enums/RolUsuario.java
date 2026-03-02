@@ -1,0 +1,53 @@
+package cl.aracridav.svua.model.enums;
+
+import java.util.Set;
+
+public enum RolUsuario {
+    
+    SUPER_ADMIN(Set.of(Permiso.values())),
+
+    ADMIN_EMPRESA(Set.of(
+            Permiso.EMPRESA_VIEW,
+            Permiso.ACTIVO_CREATE, Permiso.ACTIVO_UPDATE, Permiso.ACTIVO_VIEW,
+            Permiso.USUARIO_CREATE, Permiso.USUARIO_UPDATE,
+            Permiso.BODEGA_CREATE, Permiso.BODEGA_VIEW,
+            Permiso.REPUESTO_CREATE, Permiso.REPUESTO_VIEW,
+            Permiso.ORDEN_MANT_CREATE, Permiso.ORDEN_MANT_VIEW
+    )),
+
+    JEFE_MANTENIMIENTO(Set.of(
+            Permiso.ACTIVO_VIEW,
+            Permiso.ORDEN_MANT_CREATE,
+            Permiso.ORDEN_MANT_UPDATE,
+            Permiso.ORDEN_MANT_CLOSE,
+            Permiso.PLAN_CREATE,
+            Permiso.PLAN_VIEW
+    )),
+
+    TECNICO(Set.of(
+            Permiso.ACTIVO_VIEW,
+            Permiso.ORDEN_MANT_VIEW,
+            Permiso.ORDEN_MANT_UPDATE
+    )),
+
+    BODEGUERO(Set.of(
+            Permiso.REPUESTO_CREATE,
+            Permiso.STOCK_UPDATE,
+            Permiso.STOCK_VIEW,
+            Permiso.MOVIMIENTO_CREATE
+    )),
+
+    USUARIO(Set.of(
+            Permiso.ACTIVO_VIEW
+    ));
+
+    private final Set<Permiso> permisos;
+
+    RolUsuario(Set<Permiso> permisos) {
+        this.permisos = permisos;
+    }
+
+    public Set<Permiso> getPermisos() {
+        return permisos;
+    }
+}
