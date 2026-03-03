@@ -12,8 +12,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import cl.aracridav.svua.request.CreateEmpresaRequest;
+import cl.aracridav.svua.request.CreateEmpresaWithAdminRequest;
 import cl.aracridav.svua.request.UpdateEmpresaRequest;
 import cl.aracridav.svua.request.UpdatePlanEmpresaRequest;
+import cl.aracridav.svua.response.AuthResponse;
 import cl.aracridav.svua.response.EmpresaResponse;
 import cl.aracridav.svua.service.EmpresaService;
 import lombok.RequiredArgsConstructor;
@@ -71,5 +73,30 @@ public class EmpresaController {
         empresaService.eliminarEmpresa(empresaId);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PostMapping("/onboarding")
+    public ResponseEntity<EmpresaResponse> crearConAdmin(
+            @RequestBody CreateEmpresaWithAdminRequest request) {
+
+        EmpresaResponse response =
+                empresaService.registrarEmpresaConAdmin(request);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
+    }
+
+    @PostMapping("/onboardinglogueado")
+    public ResponseEntity<AuthResponse> onboarding(
+            @RequestBody CreateEmpresaWithAdminRequest request) {
+
+        AuthResponse response =
+                empresaService.onboarding(request);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
     }
 }

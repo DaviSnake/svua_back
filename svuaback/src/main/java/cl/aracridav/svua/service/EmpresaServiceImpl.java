@@ -3,17 +3,24 @@ package cl.aracridav.svua.service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import cl.aracridav.svua.exception.BusinessException;
 import cl.aracridav.svua.mapper.GeneralMapper;
 import cl.aracridav.svua.model.Empresa;
+import cl.aracridav.svua.model.Usuario;
+import cl.aracridav.svua.model.enums.RolUsuario;
 import cl.aracridav.svua.repository.EmpresaRepository;
+import cl.aracridav.svua.repository.UsuarioRepository;
 import cl.aracridav.svua.request.CreateEmpresaRequest;
+import cl.aracridav.svua.request.CreateEmpresaWithAdminRequest;
 import cl.aracridav.svua.request.UpdateEmpresaRequest;
 import cl.aracridav.svua.request.UpdatePlanEmpresaRequest;
+import cl.aracridav.svua.response.AuthResponse;
 import cl.aracridav.svua.response.EmpresaResponse;
+import cl.aracridav.svua.security.UsuarioPrincipal;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -22,7 +29,11 @@ import lombok.RequiredArgsConstructor;
 public class EmpresaServiceImpl implements EmpresaService {
 
     private final EmpresaRepository empresaRepository;
+    private final UsuarioRepository usuarioRepository;
     private final GeneralMapper generalMapper;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
 
     @Override
     public EmpresaResponse registrarEmpresa(
@@ -46,11 +57,39 @@ public class EmpresaServiceImpl implements EmpresaService {
 
         // 🔹 Configuración SaaS
         empresa.setTipoPlan(request.getTipoPlan());
-        empresa.setMaxUsuarios(request.getMaxUsuarios());
-        empresa.setMaxActivos(request.getMaxActivos());
+        
+        // 🔥 Lógica automática por plan
+        switch (request.getTipoPlan()) {
+
+            case FREE -> {
+                empresa.setMaxUsuarios(2);
+                empresa.setMaxActivos(20);
+                empresa.setFechaFinPlan(LocalDate.now().plusDays(15));
+            }
+
+            case BASICO -> {
+                empresa.setMaxUsuarios(5);
+                empresa.setMaxActivos(100);
+                empresa.setFechaFinPlan(LocalDate.now().plusMonths(1));
+            }
+
+            case PROFESIONAL -> {
+                empresa.setMaxUsuarios(10);
+                empresa.setMaxActivos(150);
+                empresa.setFechaFinPlan(LocalDate.now().plusMonths(6));
+            }
+
+            case ENTERPRISE -> {
+                empresa.setMaxUsuarios(50);
+                empresa.setMaxActivos(1000);
+                empresa.setFechaFinPlan(LocalDate.now().plusYears(1));
+            }
+
+            default -> throw new BusinessException("Plan no válido");
+        }
 
         empresa.setFechaInicioPlan(LocalDate.now());
-        empresa.setFechaFinPlan(LocalDate.now().plusMonths(1)); // ejemplo mensual
+        empresa.setFechaActualizacion(LocalDateTime.now());
 
         empresa.setActiva(true);
 
@@ -139,4 +178,166 @@ public class EmpresaServiceImpl implements EmpresaService {
 
         empresaRepository.save(empresa);
     }
+
+    @Transactional
+    public EmpresaResponse registrarEmpresaConAdmin(
+            CreateEmpresaWithAdminRequest request) {
+
+        if (empresaRepository.existsByRut(request.getRut())) {
+            throw new BusinessException("El RUT ya está registrado");
+        }
+
+        if (usuarioRepository.existsByEmail(request.getAdminEmail())) {
+            throw new BusinessException("El email del admin ya está registrado");
+        }
+
+        // 🔹 Crear empresa
+        Empresa empresa = new Empresa();
+
+        empresa.setNombre(request.getNombre());
+        empresa.setRut(request.getRut());
+        empresa.setEmailContacto(request.getEmailContacto());
+        empresa.setTelefono(request.getTelefono());
+        empresa.setDireccion(request.getDireccion());
+
+        empresa.setTipoPlan(request.getTipoPlan());
+        empresa.setFechaInicioPlan(LocalDate.now());
+
+        // 🔥 Lógica automática por plan
+        switch (request.getTipoPlan()) {
+
+            case FREE -> {
+                empresa.setMaxUsuarios(2);
+                empresa.setMaxActivos(20);
+                empresa.setFechaFinPlan(LocalDate.now().plusDays(15));
+            }
+
+            case BASICO -> {
+                empresa.setMaxUsuarios(5);
+                empresa.setMaxActivos(100);
+                empresa.setFechaFinPlan(LocalDate.now().plusMonths(1));
+            }
+
+            case PROFESIONAL -> {
+                empresa.setMaxUsuarios(10);
+                empresa.setMaxActivos(150);
+                empresa.setFechaFinPlan(LocalDate.now().plusMonths(6));
+            }
+
+            case ENTERPRISE -> {
+                empresa.setMaxUsuarios(50);
+                empresa.setMaxActivos(1000);
+                empresa.setFechaFinPlan(LocalDate.now().plusYears(1));
+            }
+
+            default -> throw new BusinessException("Plan no válido");
+        }
+
+        empresa.setActiva(true);
+        empresa.setFechaCreacion(LocalDateTime.now());
+        empresa.setFechaActualizacion(LocalDateTime.now());
+
+        empresaRepository.save(empresa);
+
+        // 🔹 Crear ADMIN_EMPRESA automáticamente
+        Usuario admin = Usuario.builder()
+                .nombre(request.getAdminNombre())
+                .email(request.getAdminEmail())
+                .password(passwordEncoder.encode(request.getAdminPassword()))
+                .rol(RolUsuario.ADMIN_EMPRESA)
+                .activo(true)
+                .empresa(empresa)
+                .build();
+
+        usuarioRepository.save(admin);
+
+        return generalMapper.mapEmpresaToResponse(empresa);
+    }
+
+    @Transactional
+    public AuthResponse onboarding(CreateEmpresaWithAdminRequest request) {
+
+        if (empresaRepository.existsByRut(request.getRut())) {
+            throw new BusinessException("El RUT ya está registrado");
+        }
+
+        if (usuarioRepository.existsByEmail(request.getAdminEmail())) {
+            throw new BusinessException("El email ya está registrado");
+        }
+
+        // 🔹 Crear Empresa
+        Empresa empresa = new Empresa();
+
+        empresa.setNombre(request.getNombre());
+        empresa.setRut(request.getRut());
+        empresa.setEmailContacto(request.getEmailContacto());
+        empresa.setTelefono(request.getTelefono());
+        empresa.setDireccion(request.getDireccion());
+
+        empresa.setTipoPlan(request.getTipoPlan());
+        empresa.setFechaInicioPlan(LocalDate.now());
+
+        switch (request.getTipoPlan()) {
+
+            case FREE -> {
+                empresa.setMaxUsuarios(2);
+                empresa.setMaxActivos(20);
+                empresa.setFechaFinPlan(LocalDate.now().plusDays(15));
+            }
+
+            case BASICO -> {
+                empresa.setMaxUsuarios(5);
+                empresa.setMaxActivos(100);
+                empresa.setFechaFinPlan(LocalDate.now().plusMonths(1));
+            }
+
+            case PROFESIONAL -> {
+                empresa.setMaxUsuarios(10);
+                empresa.setMaxActivos(150);
+                empresa.setFechaFinPlan(LocalDate.now().plusMonths(6));
+            }
+
+            case ENTERPRISE -> {
+                empresa.setMaxUsuarios(50);
+                empresa.setMaxActivos(1000);
+                empresa.setFechaFinPlan(LocalDate.now().plusYears(1));
+            }
+
+            default -> throw new BusinessException("Plan no válido");
+        }
+
+        empresa.setActiva(true);
+        empresa.setFechaCreacion(LocalDateTime.now());
+        empresa.setFechaActualizacion(LocalDateTime.now());
+
+        empresaRepository.save(empresa);
+
+        // 🔹 Crear ADMIN_EMPRESA
+        Usuario admin = Usuario.builder()
+                .nombre(request.getAdminNombre())
+                .email(request.getAdminEmail())
+                .password(passwordEncoder.encode(request.getAdminPassword()))
+                .rol(RolUsuario.ADMIN_EMPRESA)
+                .activo(true)
+                .empresa(empresa)
+                .build();
+
+        usuarioRepository.save(admin);
+
+        // 🔹 Generar UsuarioPrincipal
+        UsuarioPrincipal principal = new UsuarioPrincipal(admin);
+
+        // 🔹 Generar JWT
+        String accessToken = jwtService.generateToken(principal);
+        String refreshToken = refreshTokenService.createRefreshToken(admin).getToken();
+
+        return AuthResponse.builder()
+                .accessToken(accessToken)
+                .refreshToken(refreshToken)
+                .email(admin.getEmail())
+                .rol(admin.getRol())
+                .empresaId(empresa.getId())
+                .build();
+    }
+
 }

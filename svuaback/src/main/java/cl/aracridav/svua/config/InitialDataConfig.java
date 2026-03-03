@@ -31,7 +31,7 @@ public class InitialDataConfig {
                 empresa.setEmailContacto("contacto@casamatriz.cl");
                 empresa.setTelefono("+56912345678");
                 empresa.setDireccion("Av. Casa Matriz 1234");
-                empresa.setTipoPlan(TipoPlan.PROPIETARIO);
+                empresa.setTipoPlan(TipoPlan.ENTERPRISE);
                 empresa.setMaxUsuarios(999);
                 empresa.setMaxActivos(999);
                 empresa.setActiva(true);

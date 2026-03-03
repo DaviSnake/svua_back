@@ -14,6 +14,4 @@ public class CreateEmpresaRequest {
 
     // Configuración inicial SaaS
     private TipoPlan tipoPlan;
-    private Integer maxUsuarios;
-    private Integer maxActivos;
 }
