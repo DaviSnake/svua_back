@@ -8,13 +8,13 @@ import java.time.temporal.ChronoUnit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import cl.aracridav.svua.controller.dto.DepreciacionCreateRequest;
 import cl.aracridav.svua.exception.BusinessException;
 import cl.aracridav.svua.model.Activo;
 import cl.aracridav.svua.model.Depreciacion;
 import cl.aracridav.svua.model.enums.MetodoDepreciacion;
 import cl.aracridav.svua.repository.ActivoRepository;
 import cl.aracridav.svua.repository.DepreciacionRepository;
+import cl.aracridav.svua.request.DepreciacionCreateRequest;
 import lombok.RequiredArgsConstructor;
 
 @Service

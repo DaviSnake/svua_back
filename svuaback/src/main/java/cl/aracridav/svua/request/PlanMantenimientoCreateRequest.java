@@ -1,4 +1,4 @@
-package cl.aracridav.svua.controller.dto;
+package cl.aracridav.svua.request;
 
 import cl.aracridav.svua.model.enums.TipoMantenimiento;
 import lombok.Data;

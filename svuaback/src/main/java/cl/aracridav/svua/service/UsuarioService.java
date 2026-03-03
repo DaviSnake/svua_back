@@ -1,17 +1,18 @@
 package cl.aracridav.svua.service;
 
-import cl.aracridav.svua.model.Usuario;
+import cl.aracridav.svua.request.ChangePasswordRequest;
 import cl.aracridav.svua.request.RegisterRequest;
+import cl.aracridav.svua.request.UpdateUsuarioRequest;
 import cl.aracridav.svua.response.UsuarioResponse;
 
 public interface UsuarioService {
+    
+    public UsuarioResponse registrarUsuario(RegisterRequest request, Long empresaId);
 
-    Usuario crearUsuario(Usuario usuario);
+    public UsuarioResponse actualizarUsuario(Long empresaId, Long usuarioId, UpdateUsuarioRequest request);
+    
+    public void eliminarUsuario(Long empresaId, Long usuarioId);
 
-    Usuario desactivarUsuario(Long idUsuario, Long ejecutorId);
-
-    Usuario cambiarRol(Long idUsuario, String rolNuevo, Long ejecutorId);
-
-    public UsuarioResponse registrarUsuario(RegisterRequest request);
+    public void cambiarPassword(Long empresaId, Long usuarioId, ChangePasswordRequest request);
 
 }

@@ -2,10 +2,10 @@ package cl.aracridav.svua.service;
 
 import org.springframework.stereotype.Service;
 
-import cl.aracridav.svua.controller.dto.ProveedorCreateRequest;
 import cl.aracridav.svua.exception.BusinessException;
 import cl.aracridav.svua.model.Proveedor;
 import cl.aracridav.svua.repository.ProveedorRepository;
+import cl.aracridav.svua.request.ProveedorCreateRequest;
 import lombok.RequiredArgsConstructor;
 
 @Service

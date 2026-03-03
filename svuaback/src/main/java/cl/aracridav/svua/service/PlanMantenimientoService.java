@@ -2,8 +2,8 @@ package cl.aracridav.svua.service;
 
 import java.util.List;
 
-import cl.aracridav.svua.controller.dto.PlanMantenimientoCreateRequest;
 import cl.aracridav.svua.model.PlanMantenimiento;
+import cl.aracridav.svua.request.PlanMantenimientoCreateRequest;
 
 public interface PlanMantenimientoService {
 

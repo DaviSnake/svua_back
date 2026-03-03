@@ -1,16 +1,19 @@
 package cl.aracridav.svua.service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import cl.aracridav.svua.controller.dto.EmpresaCreateRequest;
 import cl.aracridav.svua.exception.BusinessException;
+import cl.aracridav.svua.mapper.GeneralMapper;
 import cl.aracridav.svua.model.Empresa;
-import cl.aracridav.svua.model.enums.TipoPlan;
 import cl.aracridav.svua.repository.EmpresaRepository;
+import cl.aracridav.svua.request.CreateEmpresaRequest;
+import cl.aracridav.svua.request.UpdateEmpresaRequest;
+import cl.aracridav.svua.request.UpdatePlanEmpresaRequest;
+import cl.aracridav.svua.response.EmpresaResponse;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -19,78 +22,121 @@ import lombok.RequiredArgsConstructor;
 public class EmpresaServiceImpl implements EmpresaService {
 
     private final EmpresaRepository empresaRepository;
+    private final GeneralMapper generalMapper;
 
     @Override
-    public Empresa crearEmpresa(EmpresaCreateRequest request) {
+    public EmpresaResponse registrarEmpresa(
+        CreateEmpresaRequest request) {
 
         if (empresaRepository.existsByRut(request.getRut())) {
-            throw new BusinessException("Ya existe una empresa con ese RUT");
+            throw new BusinessException("El RUT ya está registrado");
         }
 
         if (empresaRepository.existsByNombre(request.getNombre())) {
             throw new BusinessException("Ya existe una empresa con ese nombre");
         }
 
-        request.setActiva(true);
-        request.setFechaCreacion(LocalDateTime.now());
+        Empresa empresa = new Empresa();
 
-        Empresa empresa = Empresa.builder()
-                    .nombre(request.getNombre())
-                    .rut(request.getRut())
-                    .emailContacto(request.getEmailContacto())
-                    .telefono(request.getTelefono())
-                    .direccion(request.getDireccion())
-                    .maxUsuarios(request.getMaxUsuarios())
-                    .maxActivos(request.getMaxActivos())
-                    .tipoPlan(TipoPlan.BASICO)
-                    .activa(request.getActiva())
-                    .fechaCreacion(request.getFechaCreacion())
-                    .build();
+        empresa.setNombre(request.getNombre());
+        empresa.setRut(request.getRut());
+        empresa.setEmailContacto(request.getEmailContacto());
+        empresa.setTelefono(request.getTelefono());
+        empresa.setDireccion(request.getDireccion());
 
-        return empresaRepository.save(empresa);
+        // 🔹 Configuración SaaS
+        empresa.setTipoPlan(request.getTipoPlan());
+        empresa.setMaxUsuarios(request.getMaxUsuarios());
+        empresa.setMaxActivos(request.getMaxActivos());
+
+        empresa.setFechaInicioPlan(LocalDate.now());
+        empresa.setFechaFinPlan(LocalDate.now().plusMonths(1)); // ejemplo mensual
+
+        empresa.setActiva(true);
+
+        // 🔹 Auditoría
+        empresa.setFechaCreacion(LocalDateTime.now());
+
+        empresaRepository.save(empresa);
+
+        return generalMapper.mapEmpresaToResponse(empresa);
     }
 
     @Override
-    public Empresa actualizar(Long id, Empresa empresaActualizada) {
+    public EmpresaResponse actualizarEmpresa(
+        Long empresaId,
+        UpdateEmpresaRequest request) {
 
-        Empresa empresa = empresaRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("Empresa no encontrada"));
+        Empresa empresa = empresaRepository.findById(empresaId)
+                .orElseThrow(() ->
+                        new BusinessException("Empresa no encontrada"));
 
-        empresa.setNombre(empresaActualizada.getNombre());
-        empresa.setTelefono(empresaActualizada.getTelefono());
-        empresa.setDireccion(empresaActualizada.getDireccion());
-        empresa.setEmailContacto(empresaActualizada.getEmailContacto());
-        empresa.setTipoPlan(empresaActualizada.getTipoPlan());
-        empresa.setMaxUsuarios(empresaActualizada.getMaxUsuarios());
-        empresa.setMaxActivos(empresaActualizada.getMaxActivos());
-        empresa.setFechaActualizacion(LocalDateTime.now());
+        // 🔐 Actualización parcial segura
+        if (request.getNombre() != null) {
+            empresa.setNombre(request.getNombre());
+        }
 
-        return empresaRepository.save(empresa);
+        if (request.getRut() != null) {
+            empresa.setRut(request.getRut());
+        }
+
+        if (request.getDireccion() != null) {
+            empresa.setDireccion(request.getDireccion());
+        }
+
+        if (request.getTelefono() != null) {
+            empresa.setTelefono(request.getTelefono());
+        }
+
+        if (request.getActiva() != null) {
+            empresa.setActiva(request.getActiva());
+        }
+
+        empresaRepository.save(empresa);
+
+        return EmpresaResponse.builder()
+                .id(empresa.getId())
+                .nombre(empresa.getNombre())
+                .rut(empresa.getRut())
+                .direccion(empresa.getDireccion())
+                .telefono(empresa.getTelefono())
+                .activa(empresa.getActiva())
+                .build();
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public Empresa obtenerPorId(Long id) {
-        return empresaRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("Empresa no encontrada"));
-    }
+    public EmpresaResponse actualizarPlan(
+        Long empresaId,
+        UpdatePlanEmpresaRequest request) {
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<Empresa> listar() {
-        return empresaRepository.findAll();
-    }
+        Empresa empresa = empresaRepository.findById(empresaId)
+                .orElseThrow(() ->
+                        new BusinessException("Empresa no encontrada"));
 
-    @Override
-    public void desactivar(Long id) {
+        empresa.setTipoPlan(request.getTipoPlan());
+        empresa.setFechaInicioPlan(request.getFechaInicioPlan());
+        empresa.setFechaFinPlan(request.getFechaFinPlan());
+        empresa.setMaxUsuarios(request.getMaxUsuarios());
+        empresa.setMaxActivos(request.getMaxActivos());
+        empresa.setActiva(request.getActiva());
 
-        Empresa empresa = empresaRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("Empresa no encontrada"));
-
-        empresa.setActiva(false);
         empresa.setFechaActualizacion(LocalDateTime.now());
 
         empresaRepository.save(empresa);
+
+        return generalMapper.mapEmpresaToResponse(empresa);
     }
 
+    @Override
+    @Transactional
+    public void eliminarEmpresa(Long empresaId) {
+
+        Empresa empresa = empresaRepository.findById(empresaId)
+                .orElseThrow(() -> new BusinessException("Empresa no encontrada"));
+
+        empresa.setActiva(false);
+        empresa.setFechaFinPlan(LocalDate.now());
+
+        empresaRepository.save(empresa);
+    }
 }

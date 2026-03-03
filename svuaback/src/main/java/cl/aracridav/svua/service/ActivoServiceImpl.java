@@ -5,7 +5,6 @@ import java.time.LocalDateTime;
 
 import org.springframework.stereotype.Service;
 
-import cl.aracridav.svua.controller.dto.ActivoCreateRequest;
 import cl.aracridav.svua.exception.BusinessException;
 import cl.aracridav.svua.model.Activo;
 import cl.aracridav.svua.model.Empresa;
@@ -20,6 +19,7 @@ import cl.aracridav.svua.repository.HistorialEstadoActivoRepository;
 import cl.aracridav.svua.repository.ProveedorRepository;
 import cl.aracridav.svua.repository.TipoActivoRepository;
 import cl.aracridav.svua.repository.UbicacionRepository;
+import cl.aracridav.svua.request.ActivoCreateRequest;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 

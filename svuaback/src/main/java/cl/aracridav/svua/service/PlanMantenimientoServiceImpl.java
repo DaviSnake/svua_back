@@ -6,7 +6,6 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import cl.aracridav.svua.controller.dto.PlanMantenimientoCreateRequest;
 import cl.aracridav.svua.exception.BusinessException;
 import cl.aracridav.svua.model.Activo;
 import cl.aracridav.svua.model.OrdenMantenimiento;
@@ -15,6 +14,7 @@ import cl.aracridav.svua.model.enums.EstadoOrden;
 import cl.aracridav.svua.repository.ActivoRepository;
 import cl.aracridav.svua.repository.OrdenMantenimientoRepository;
 import cl.aracridav.svua.repository.PlanMantenimientoRepository;
+import cl.aracridav.svua.request.PlanMantenimientoCreateRequest;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 

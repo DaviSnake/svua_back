@@ -1,20 +1,18 @@
 package cl.aracridav.svua.service;
 
-import java.util.List;
-
-import cl.aracridav.svua.controller.dto.EmpresaCreateRequest;
-import cl.aracridav.svua.model.Empresa;
+import cl.aracridav.svua.request.CreateEmpresaRequest;
+import cl.aracridav.svua.request.UpdateEmpresaRequest;
+import cl.aracridav.svua.request.UpdatePlanEmpresaRequest;
+import cl.aracridav.svua.response.EmpresaResponse;
 
 public interface EmpresaService {
 
-    Empresa crearEmpresa(EmpresaCreateRequest request);
+    public EmpresaResponse registrarEmpresa(CreateEmpresaRequest request);
 
-    Empresa actualizar(Long id, Empresa empresa);
+    public EmpresaResponse actualizarEmpresa(Long empresaId, UpdateEmpresaRequest request);
 
-    Empresa obtenerPorId(Long id);
+    public EmpresaResponse actualizarPlan(Long empresaId, UpdatePlanEmpresaRequest request);
 
-    List<Empresa> listar();
-
-    void desactivar(Long id);
+    public void eliminarEmpresa(Long empresaId);
 
 }

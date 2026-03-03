@@ -2,10 +2,10 @@ package cl.aracridav.svua.service;
 
 import org.springframework.stereotype.Service;
 
-import cl.aracridav.svua.controller.dto.UbicacionCreateRequest;
 import cl.aracridav.svua.exception.BusinessException;
 import cl.aracridav.svua.model.Ubicacion;
 import cl.aracridav.svua.repository.UbicacionRepository;
+import cl.aracridav.svua.request.UbicacionCreateRequest;
 import lombok.RequiredArgsConstructor;
 
 @Service

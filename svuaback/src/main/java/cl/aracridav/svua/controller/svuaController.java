@@ -7,12 +7,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import cl.aracridav.svua.controller.dto.ActivoCreateRequest;
-import cl.aracridav.svua.controller.dto.ProveedorCreateRequest;
-import cl.aracridav.svua.controller.dto.UbicacionCreateRequest;
 import cl.aracridav.svua.model.Activo;
 import cl.aracridav.svua.model.Proveedor;
 import cl.aracridav.svua.model.Ubicacion;
+import cl.aracridav.svua.request.ActivoCreateRequest;
+import cl.aracridav.svua.request.ProveedorCreateRequest;
+import cl.aracridav.svua.request.UbicacionCreateRequest;
 import cl.aracridav.svua.service.ActivoService;
 import cl.aracridav.svua.service.ProveedorService;
 import cl.aracridav.svua.service.UbicacionService;

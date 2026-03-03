@@ -2,8 +2,8 @@ package cl.aracridav.svua.service;
 
 import java.math.BigDecimal;
 
-import cl.aracridav.svua.controller.dto.DepreciacionCreateRequest;
 import cl.aracridav.svua.model.Depreciacion;
+import cl.aracridav.svua.request.DepreciacionCreateRequest;
 
 public interface DepreciacionService {
 
