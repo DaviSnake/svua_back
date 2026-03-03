@@ -1,5 +1,6 @@
 package cl.aracridav.svua.config;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import org.springframework.boot.CommandLineRunner;
@@ -36,6 +37,7 @@ public class InitialDataConfig {
                 empresa.setMaxActivos(999);
                 empresa.setActiva(true);
                 empresa.setFechaCreacion(LocalDateTime.now());
+                empresa.setFechaFinPlan(LocalDate.now().plusYears(10));
                 empresaRepo.save(empresa);
 
                 Usuario usuario = new Usuario();
@@ -43,6 +45,8 @@ public class InitialDataConfig {
                 usuario.setEmail("admin@admin.com");
                 usuario.setPassword(encoder.encode("Admin123*"));
                 usuario.setRol(RolUsuario.SUPER_ADMIN);
+                usuario.setIntentosFallidos(0);
+                usuario.setFechaBloqueo(null);
                 usuario.setActivo(true);
                 usuario.setEmpresa(empresa);
 

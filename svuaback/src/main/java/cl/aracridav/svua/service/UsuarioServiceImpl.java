@@ -51,6 +51,7 @@ public class UsuarioServiceImpl implements UsuarioService {
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
                 .rol(request.getRol())
+                .intentosFallidos(0)
                 .activo(true)
                 .empresa(empresa)
                 .build();

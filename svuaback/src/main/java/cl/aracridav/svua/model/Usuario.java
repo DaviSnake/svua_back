@@ -1,5 +1,6 @@
 package cl.aracridav.svua.model;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import cl.aracridav.svua.model.enums.RolUsuario;
@@ -38,6 +39,10 @@ public class Usuario {
 
     @Column(nullable = false)
     private Boolean activo;
+
+    private Integer intentosFallidos;
+
+    private LocalDateTime fechaBloqueo;
 
     @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL)
     private List<OrdenMantenimiento> ordenes;
