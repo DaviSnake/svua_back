@@ -1,0 +1,33 @@
+package cl.aracridav.svua.inventario.activo.controller;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import cl.aracridav.svua.inventario.activo.dto.ActivoCreateRequest;
+import cl.aracridav.svua.inventario.activo.entity.Activo;
+import cl.aracridav.svua.inventario.activo.service.ActivoService;
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping(value = "/api/v1/svua/activos")
+@RequiredArgsConstructor
+public class ActivoController {
+
+    private final ActivoService activoService;
+
+    @PostMapping
+    public ResponseEntity<Activo> registrarActivo(
+            @RequestBody ActivoCreateRequest request) {
+
+        Activo activo = activoService.crearActivo(request);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(activo);
+    }
+
+}
