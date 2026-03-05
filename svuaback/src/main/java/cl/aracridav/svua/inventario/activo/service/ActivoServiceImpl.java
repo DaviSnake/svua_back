@@ -7,7 +7,8 @@ import org.springframework.stereotype.Service;
 
 import cl.aracridav.svua.empresa.entity.Empresa;
 import cl.aracridav.svua.empresa.repository.EmpresaRepository;
-import cl.aracridav.svua.inventario.activo.dto.ActivoCreateRequest;
+import cl.aracridav.svua.inventario.activo.dto.request.ActivoCreateRequest;
+import cl.aracridav.svua.inventario.activo.dto.response.ActivoResponse;
 import cl.aracridav.svua.inventario.activo.entity.Activo;
 import cl.aracridav.svua.inventario.activo.repository.ActivoRepository;
 import cl.aracridav.svua.inventario.historial.entity.HistorialEstadoActivo;
@@ -20,6 +21,7 @@ import cl.aracridav.svua.proveedor.entity.Proveedor;
 import cl.aracridav.svua.proveedor.repository.ProveedorRepository;
 import cl.aracridav.svua.shared.enums.EstadoActivo;
 import cl.aracridav.svua.shared.exception.BusinessException;
+import cl.aracridav.svua.shared.mappers.GeneralMapper;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
@@ -34,9 +36,10 @@ public class ActivoServiceImpl implements ActivoService {
     private final UbicacionRepository ubicacionRepository;
     private final ProveedorRepository proveedorRepository;
     private final EmpresaRepository empresaRepository;
+    private final GeneralMapper generalMapper;
 
     @Override
-    public Activo crearActivo(Long empresaId, ActivoCreateRequest activoCreateRequest) {
+    public ActivoResponse crearActivo(Long empresaId, ActivoCreateRequest activoCreateRequest) {
 
          if (activoRepository.existsByCodigoInterno(activoCreateRequest.getCodigoInterno())) {
             throw new BusinessException("El código interno ya existe");
@@ -78,9 +81,11 @@ public class ActivoServiceImpl implements ActivoService {
         activo.setEstadoActual(EstadoActivo.OPERATIVO);       
         activo.setUbicacion(ubicacion);       
         activo.setProveedor(proveedor);       
-        activo.setEmpresa(empresa);       
+        activo.setEmpresa(empresa);   
+        
+        Activo activoGuardado = activoRepository.save(activo);
 
-        return activoRepository.save(activo);
+        return generalMapper.mapActivoResponse(activoGuardado);
     }
 
     @Override

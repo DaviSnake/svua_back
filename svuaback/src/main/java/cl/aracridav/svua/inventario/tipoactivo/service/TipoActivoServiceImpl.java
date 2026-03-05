@@ -1,15 +1,15 @@
 package cl.aracridav.svua.inventario.tipoactivo.service;
 
-import java.util.Optional;
-
 import org.springframework.stereotype.Service;
 
 import cl.aracridav.svua.empresa.entity.Empresa;
 import cl.aracridav.svua.empresa.repository.EmpresaRepository;
-import cl.aracridav.svua.inventario.tipoactivo.dto.TipoActivoCreateRequest;
+import cl.aracridav.svua.inventario.tipoactivo.dto.request.TipoActivoCreateRequest;
+import cl.aracridav.svua.inventario.tipoactivo.dto.response.TipoActivoResponse;
 import cl.aracridav.svua.inventario.tipoactivo.entity.TipoActivo;
 import cl.aracridav.svua.inventario.tipoactivo.repository.TipoActivoRepository;
 import cl.aracridav.svua.shared.exception.BusinessException;
+import cl.aracridav.svua.shared.mappers.GeneralMapper;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
@@ -20,17 +20,9 @@ public class TipoActivoServiceImpl implements TipoActivoService{
 
     private final TipoActivoRepository tipoActivoRepository;
     private final EmpresaRepository empresaRepository;
+     private final GeneralMapper generalMapper;
 
-    public Optional<TipoActivo> listar(Long empresaId) {
-
-        Empresa empresa = empresaRepository.findById(empresaId)
-            .orElseThrow(() -> new BusinessException("Empresa no encontrado")
-        );
-
-        return tipoActivoRepository.findById(empresaId);
-    }
-
-    public TipoActivo crear(Long empresaId, TipoActivoCreateRequest tipoActivoCreateRequest) {
+    public TipoActivoResponse crear(Long empresaId, TipoActivoCreateRequest tipoActivoCreateRequest) {
 
         Empresa empresa = empresaRepository.findById(empresaId)
             .orElseThrow(() -> new BusinessException("Empresa no encontrado")
@@ -42,7 +34,9 @@ public class TipoActivoServiceImpl implements TipoActivoService{
         tipoActivo.setVidaUtilReferencialMeses(tipoActivoCreateRequest.getVidaUtilReferencialMeses());
         tipoActivo.setEmpresa(empresa);
 
-        return tipoActivoRepository.save(tipoActivo);
+        TipoActivo tipoActivoGuardado = tipoActivoRepository.save(tipoActivo);
+        
+        return generalMapper.mapTipoActivoResponse(tipoActivoGuardado);
     }
 
 }

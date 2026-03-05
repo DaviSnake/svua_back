@@ -1,4 +1,4 @@
-package cl.aracridav.svua.inventario.activo.dto;
+package cl.aracridav.svua.inventario.activo.dto.request;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

@@ -1,4 +1,4 @@
-package cl.aracridav.svua.inventario.tipoactivo.dto;
+package cl.aracridav.svua.inventario.tipoactivo.dto.request;
 
 import lombok.Data;
 

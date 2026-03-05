@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import cl.aracridav.svua.proveedor.dto.ProveedorCreateRequest;
-import cl.aracridav.svua.proveedor.entity.Proveedor;
+import cl.aracridav.svua.proveedor.dto.request.ProveedorCreateRequest;
+import cl.aracridav.svua.proveedor.dto.response.ProveedorResponse;
 import cl.aracridav.svua.proveedor.service.ProveedorService;
 import cl.aracridav.svua.shared.util.SecurityUtils;
 import lombok.RequiredArgsConstructor;
@@ -26,16 +26,16 @@ public class ProveedorController {
         "(hasAuthority('PROVEEDOR_CREATE')) "
     )
     @PostMapping
-    public ResponseEntity<Proveedor> registrarProveedor(
+    public ResponseEntity<ProveedorResponse> registrarProveedor(
             @RequestBody ProveedorCreateRequest request) {
 
         Long empresaId = SecurityUtils.getEmpresaId();
 
-        Proveedor proveedor = proveedorService.registrarProveedor(empresaId, request);
+        ProveedorResponse response = proveedorService.registrarProveedor(empresaId, request);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(proveedor);
+                .body(response);
     }
 
 }

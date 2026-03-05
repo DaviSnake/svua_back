@@ -1,4 +1,4 @@
-package cl.aracridav.svua.inventario.ubicacion.dto;
+package cl.aracridav.svua.inventario.ubicacion.dto.request;
 
 import lombok.Data;
 

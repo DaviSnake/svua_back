@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import cl.aracridav.svua.inventario.ubicacion.dto.UbicacionCreateRequest;
-import cl.aracridav.svua.inventario.ubicacion.entity.Ubicacion;
+import cl.aracridav.svua.inventario.ubicacion.dto.request.UbicacionCreateRequest;
+import cl.aracridav.svua.inventario.ubicacion.dto.response.UbicacionResponse;
 import cl.aracridav.svua.inventario.ubicacion.service.UbicacionService;
 import cl.aracridav.svua.shared.util.SecurityUtils;
 import lombok.RequiredArgsConstructor;
@@ -26,16 +26,16 @@ public class UbicacionController {
         "(hasAuthority('UBICACION_CREATE')) "
     )
     @PostMapping
-    public ResponseEntity<Ubicacion> registrarUbicacion(
+    public ResponseEntity<UbicacionResponse> registrarUbicacion(
             @RequestBody UbicacionCreateRequest request) {
 
         Long empresaId = SecurityUtils.getEmpresaId();
 
-        Ubicacion ubicacion = ubicacionService.registrarUbicacion(empresaId, request);
+        UbicacionResponse response = ubicacionService.registrarUbicacion(empresaId, request);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(ubicacion);
+                .body(response);
     }
 
 }

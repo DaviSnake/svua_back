@@ -4,10 +4,12 @@ import org.springframework.stereotype.Service;
 
 import cl.aracridav.svua.empresa.entity.Empresa;
 import cl.aracridav.svua.empresa.repository.EmpresaRepository;
-import cl.aracridav.svua.proveedor.dto.ProveedorCreateRequest;
+import cl.aracridav.svua.proveedor.dto.request.ProveedorCreateRequest;
+import cl.aracridav.svua.proveedor.dto.response.ProveedorResponse;
 import cl.aracridav.svua.proveedor.entity.Proveedor;
 import cl.aracridav.svua.proveedor.repository.ProveedorRepository;
 import cl.aracridav.svua.shared.exception.BusinessException;
+import cl.aracridav.svua.shared.mappers.GeneralMapper;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -16,8 +18,9 @@ public class ProveedorServiceImpl implements ProveedorService {
 
     private final ProveedorRepository proveedorRepository;
     private final EmpresaRepository empresaRepository;
+    private final GeneralMapper generalMapper;
 
-    public Proveedor registrarProveedor(Long empresaId, ProveedorCreateRequest request) {
+    public ProveedorResponse registrarProveedor(Long empresaId, ProveedorCreateRequest request) {
 
         if (request.getNombre() == null || request.getNombre().isBlank()) {
             throw new BusinessException("El nombre del proveedor es obligatorio");
@@ -43,7 +46,9 @@ public class ProveedorServiceImpl implements ProveedorService {
         proveedor.setEmail(request.getEmail());
         proveedor.setEmpresa(empresa);
 
-        return proveedorRepository.save(proveedor);
+        Proveedor proveedorGuardado = proveedorRepository.save(proveedor);
+
+        return generalMapper.mapProeedorResponse(proveedorGuardado);
     }
 
 }

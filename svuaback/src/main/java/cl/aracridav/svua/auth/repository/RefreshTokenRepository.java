@@ -12,7 +12,7 @@ import cl.aracridav.svua.usuario.entity.Usuario;
 
 @Repository
 public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long>{
-    Optional<RefreshToken> findByToken(String token);
+    Optional<RefreshToken> findByToken(String usuario);
 
     List<RefreshToken> findByUsuario(Usuario usuario);
 

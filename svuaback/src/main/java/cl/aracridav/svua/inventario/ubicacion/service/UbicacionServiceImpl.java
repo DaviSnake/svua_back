@@ -4,10 +4,12 @@ import org.springframework.stereotype.Service;
 
 import cl.aracridav.svua.empresa.entity.Empresa;
 import cl.aracridav.svua.empresa.repository.EmpresaRepository;
-import cl.aracridav.svua.inventario.ubicacion.dto.UbicacionCreateRequest;
+import cl.aracridav.svua.inventario.ubicacion.dto.request.UbicacionCreateRequest;
+import cl.aracridav.svua.inventario.ubicacion.dto.response.UbicacionResponse;
 import cl.aracridav.svua.inventario.ubicacion.entity.Ubicacion;
 import cl.aracridav.svua.inventario.ubicacion.repository.UbicacionRepository;
 import cl.aracridav.svua.shared.exception.BusinessException;
+import cl.aracridav.svua.shared.mappers.GeneralMapper;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -16,8 +18,9 @@ public class UbicacionServiceImpl implements UbicacionService {
 
     private final UbicacionRepository ubicacionRepository;
     private final EmpresaRepository empresaRepository;
+    private final GeneralMapper generalMapper;
 
-    public Ubicacion registrarUbicacion(Long empresaId, UbicacionCreateRequest request) {
+    public UbicacionResponse registrarUbicacion(Long empresaId, UbicacionCreateRequest request) {
 
         if (request.getNombre() == null || request.getNombre().isBlank()) {
             throw new BusinessException("El nombre de la ubicación es obligatorio");
@@ -37,7 +40,9 @@ public class UbicacionServiceImpl implements UbicacionService {
         ubicacion.setDireccion(request.getDireccion());
         ubicacion.setEmpresa(empresa);
 
-        return ubicacionRepository.save(ubicacion);
+        Ubicacion ubicacionGuardad = ubicacionRepository.save(ubicacion);
+
+        return generalMapper.mapUbicacionResponse(ubicacionGuardad);
     }
 
 }

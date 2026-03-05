@@ -1,4 +1,4 @@
-package cl.aracridav.svua.proveedor.dto;
+package cl.aracridav.svua.proveedor.dto.request;
 
 import lombok.Data;
 
