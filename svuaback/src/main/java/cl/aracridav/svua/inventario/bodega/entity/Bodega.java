@@ -1,16 +1,17 @@
 package cl.aracridav.svua.inventario.bodega.entity;
 
-import cl.aracridav.svua.empresa.entity.Empresa;
+import cl.aracridav.svua.shared.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
-@Data
+@Getter
+@Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
 @Table(name = "bodega")
-public class Bodega {
+public class Bodega extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_bodega")
@@ -19,9 +20,5 @@ public class Bodega {
     private String nombre;
 
     private String ubicacionFisica;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_empresa", nullable = false, updatable = false)
-    private Empresa empresa;
 
 }

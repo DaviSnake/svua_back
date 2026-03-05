@@ -11,7 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import cl.aracridav.svua.empresa.entity.Empresa;
 import cl.aracridav.svua.empresa.entity.TipoPlan;
 import cl.aracridav.svua.empresa.repository.EmpresaRepository;
-import cl.aracridav.svua.usuario.entity.RolUsuario;
+import cl.aracridav.svua.shared.enums.RolUsuario;
 import cl.aracridav.svua.usuario.entity.Usuario;
 import cl.aracridav.svua.usuario.repository.UsuarioRepository;
 

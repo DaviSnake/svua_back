@@ -5,6 +5,6 @@ import cl.aracridav.svua.proveedor.entity.Proveedor;
 
 public interface ProveedorService {
 
-    public Proveedor registrarProveedor(ProveedorCreateRequest request);
+    public Proveedor registrarProveedor(Long empresaId, ProveedorCreateRequest request);
 
 }

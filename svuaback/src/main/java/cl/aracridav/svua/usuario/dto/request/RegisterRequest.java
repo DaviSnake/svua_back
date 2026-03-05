@@ -1,6 +1,6 @@
 package cl.aracridav.svua.usuario.dto.request;
 
-import cl.aracridav.svua.usuario.entity.RolUsuario;
+import cl.aracridav.svua.shared.enums.RolUsuario;
 import lombok.Data;
 
 @Data

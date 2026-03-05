@@ -2,18 +2,19 @@ package cl.aracridav.svua.inventario.movimientoinventario.entity;
 
 import java.time.LocalDateTime;
 
-import cl.aracridav.svua.empresa.entity.Empresa;
 import cl.aracridav.svua.mantenimiento.repuesto.entity.Repuesto;
+import cl.aracridav.svua.shared.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Data
+@Getter
+@Setter
 @Table(name = "movimiento_inventario")
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class MovimientoInventario {
+public class MovimientoInventario extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
      @Column(name = "id_movimiento_inventario")
@@ -31,9 +32,5 @@ public class MovimientoInventario {
     private LocalDateTime fecha;
 
     private String referencia; // Orden, compra, ajuste
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_empresa", nullable = false, updatable = false)
-    private Empresa empresa;
 
 }

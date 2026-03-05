@@ -2,19 +2,20 @@ package cl.aracridav.svua.inventario.historial.entity;
 
 import java.time.LocalDateTime;
 
-import cl.aracridav.svua.empresa.entity.Empresa;
 import cl.aracridav.svua.inventario.activo.entity.Activo;
+import cl.aracridav.svua.shared.entity.BaseEntity;
 import cl.aracridav.svua.shared.enums.EstadoActivo;
 import jakarta.persistence.*;
 import lombok.*;
 
-@Data
+@Getter
+@Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
 @Table(name = "historial_estado_activo")
-public class HistorialEstadoActivo {
+public class HistorialEstadoActivo extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_historial")
@@ -33,8 +34,4 @@ public class HistorialEstadoActivo {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_activo", nullable = false, updatable = false)
     private Activo activo;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_empresa", nullable = false, updatable = false)
-    private Empresa empresa;
 }

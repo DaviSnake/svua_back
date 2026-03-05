@@ -3,10 +3,12 @@ package cl.aracridav.svua.auth.controller;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -15,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import cl.aracridav.svua.auth.dto.request.LoginRequest;
 import cl.aracridav.svua.auth.dto.request.RefreshTokenRequest;
-import cl.aracridav.svua.auth.dto.response.AuthResponse;
+import cl.aracridav.svua.auth.dto.response.AuthLoginResponse;
 import cl.aracridav.svua.auth.entity.RefreshToken;
 import cl.aracridav.svua.auth.repository.RefreshTokenRepository;
 import cl.aracridav.svua.auth.service.RefreshTokenService;
@@ -28,6 +30,7 @@ import cl.aracridav.svua.shared.exception.BusinessException;
 import cl.aracridav.svua.shared.exception.InvalidRefreshTokenException;
 import cl.aracridav.svua.usuario.entity.Usuario;
 import cl.aracridav.svua.usuario.repository.UsuarioRepository;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -44,7 +47,7 @@ public class AuthController {
     private final EmpresaRepository empresaRepository;
 
     @PostMapping("/login")
-    public AuthResponse login(@RequestBody LoginRequest request) {
+    public AuthLoginResponse login(@RequestBody LoginRequest request, HttpServletRequest httpRequest) {
 
         Authentication auth;
 
@@ -111,20 +114,23 @@ public class AuthController {
 
         String accessToken = jwtService.generateToken(userPrincipal);
 
-        RefreshToken refreshToken =
-                refreshTokenService.createRefreshToken(usuario);
+        // Datos del dispositivo
+        String device = httpRequest.getHeader("User-Agent");
+        String ip = httpRequest.getRemoteAddr();
 
-        return AuthResponse.builder()
+        RefreshToken refreshToken =
+                refreshTokenService.createRefreshToken(usuario, empresa, device, ip);
+
+        return AuthLoginResponse.builder()
             .accessToken(accessToken)
             .refreshToken(refreshToken.getToken())
-            .email(usuario.getEmail())
-            .rol(usuario.getRol())
-            .empresaId(usuario.getEmpresa().getId())
             .build();
     }
 
     @PostMapping("/refresh")
-    public AuthResponse refreshToken(@RequestBody RefreshTokenRequest request) {
+    public AuthLoginResponse refreshToken(@RequestBody RefreshTokenRequest request,
+                                        HttpServletRequest httpRequest
+    ) {
 
         RefreshToken oldToken = refreshTokenRepository
             .findByToken(request.getRefreshToken())
@@ -137,9 +143,13 @@ public class AuthController {
         // 🔥 Eliminar token viejo (ROTACIÓN)
         refreshTokenService.deleteToken(oldToken);
 
+        // Datos del dispositivo
+        String device = httpRequest.getHeader("User-Agent");
+        String ip = httpRequest.getRemoteAddr();
+
         // 🔥 Crear nuevo refresh token
         RefreshToken newRefreshToken =
-                refreshTokenService.createRefreshToken(usuario);
+                refreshTokenService.createRefreshToken(usuario, usuario.getEmpresa(), device, ip);
 
         // 🔥 Crear nuevo access token
         UsuarioPrincipal principal =
@@ -148,14 +158,21 @@ public class AuthController {
         String newAccessToken =
                 jwtService.generateToken(principal);
 
-        return AuthResponse.builder()
+        return AuthLoginResponse.builder()
                 .accessToken(newAccessToken)
                 .refreshToken(newRefreshToken.getToken())
-                .email(usuario.getEmail())
-                .rol(usuario.getRol())
-                .empresaId(usuario.getEmpresa().getId())
                 .build();
     }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout() {
+
+        refreshTokenService.logoutUsuarioActual();
+
+        SecurityContextHolder.clearContext();
+
+        return ResponseEntity.ok().build();
+}
 
     private void manejarIntentoFallido(Usuario usuario) {
 

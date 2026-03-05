@@ -2,6 +2,7 @@ package cl.aracridav.svua.mantenimiento.plan.repository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -23,4 +24,6 @@ public interface PlanMantenimientoRepository extends JpaRepository<PlanMantenimi
     // 🔹 Buscar planes activos cuya próxima ejecución sea hoy o anterior
     List<PlanMantenimiento> 
         findByEstaActivoTrueAndProximaEjecucionLessThanEqual(LocalDate fecha);
+
+     Optional<PlanMantenimiento> findByIdAndEmpresaId(Long id, Long empresaId);
 }

@@ -5,6 +5,6 @@ import cl.aracridav.svua.inventario.ubicacion.entity.Ubicacion;
 
 public interface UbicacionService {
 
-    public Ubicacion registrarUbicacion(UbicacionCreateRequest request);
+    public Ubicacion registrarUbicacion(Long empresaId, UbicacionCreateRequest request);
 
 }

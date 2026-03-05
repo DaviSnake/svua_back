@@ -1,0 +1,42 @@
+package cl.aracridav.svua.shared.util;
+
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+
+import cl.aracridav.svua.config.security.UsuarioPrincipal;
+import cl.aracridav.svua.shared.exception.BusinessException;
+import lombok.RequiredArgsConstructor;
+
+@Component
+@RequiredArgsConstructor
+public class SecurityUtils {
+
+    public static Long getEmpresaId() {
+
+        Authentication auth = SecurityContextHolder
+                .getContext()
+                .getAuthentication();
+
+        UsuarioPrincipal principal =
+                (UsuarioPrincipal) auth.getPrincipal();
+
+        return principal.getEmpresaId();
+    }
+
+    public static Long getUsuarioId() {
+
+        Authentication auth = SecurityContextHolder
+                .getContext()
+                .getAuthentication();
+
+        if (auth == null || !(auth.getPrincipal() instanceof UsuarioPrincipal)) {
+            throw new BusinessException("Usuario no autenticado");
+        }
+
+        UsuarioPrincipal principal = (UsuarioPrincipal) auth.getPrincipal();
+
+         return principal.getId();
+    }
+
+}

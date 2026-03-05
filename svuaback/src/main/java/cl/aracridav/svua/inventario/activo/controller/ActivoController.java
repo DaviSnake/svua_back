@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import cl.aracridav.svua.inventario.activo.dto.ActivoCreateRequest;
 import cl.aracridav.svua.inventario.activo.entity.Activo;
 import cl.aracridav.svua.inventario.activo.service.ActivoService;
+import cl.aracridav.svua.shared.util.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -23,7 +24,9 @@ public class ActivoController {
     public ResponseEntity<Activo> registrarActivo(
             @RequestBody ActivoCreateRequest request) {
 
-        Activo activo = activoService.crearActivo(request);
+        Long empresaId = SecurityUtils.getEmpresaId();
+
+        Activo activo = activoService.crearActivo(empresaId, request);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)

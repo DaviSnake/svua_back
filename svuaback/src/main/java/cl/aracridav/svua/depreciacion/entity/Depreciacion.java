@@ -3,18 +3,19 @@ package cl.aracridav.svua.depreciacion.entity;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import cl.aracridav.svua.empresa.entity.Empresa;
 import cl.aracridav.svua.inventario.activo.entity.Activo;
+import cl.aracridav.svua.shared.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
-@Data
+@Getter
+@Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
 @Table(name = "depreciacion")
-public class Depreciacion {
+public class Depreciacion extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_depreciacion")
@@ -49,8 +50,4 @@ public class Depreciacion {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_activo", nullable = false, updatable = false)
     private Activo activo;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_empresa", nullable = false, updatable = false)
-    private Empresa empresa;
 }

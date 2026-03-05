@@ -2,6 +2,8 @@ package cl.aracridav.svua.proveedor.service;
 
 import org.springframework.stereotype.Service;
 
+import cl.aracridav.svua.empresa.entity.Empresa;
+import cl.aracridav.svua.empresa.repository.EmpresaRepository;
 import cl.aracridav.svua.proveedor.dto.ProveedorCreateRequest;
 import cl.aracridav.svua.proveedor.entity.Proveedor;
 import cl.aracridav.svua.proveedor.repository.ProveedorRepository;
@@ -13,8 +15,9 @@ import lombok.RequiredArgsConstructor;
 public class ProveedorServiceImpl implements ProveedorService {
 
     private final ProveedorRepository proveedorRepository;
+    private final EmpresaRepository empresaRepository;
 
-    public Proveedor registrarProveedor(ProveedorCreateRequest request) {
+    public Proveedor registrarProveedor(Long empresaId, ProveedorCreateRequest request) {
 
         if (request.getNombre() == null || request.getNombre().isBlank()) {
             throw new BusinessException("El nombre del proveedor es obligatorio");
@@ -28,12 +31,17 @@ public class ProveedorServiceImpl implements ProveedorService {
             throw new BusinessException("Ya existe un proveedor con ese RUT");
         }
 
+        Empresa empresa = empresaRepository.findById(empresaId)
+                .orElseThrow(() ->
+                    new BusinessException("Empresa no encontrado"));
+
         Proveedor proveedor = new Proveedor();
         proveedor.setNombre(request.getNombre());
         proveedor.setRut(request.getRut());
         proveedor.setContacto(request.getContacto());
         proveedor.setTelefono(request.getTelefono());
         proveedor.setEmail(request.getEmail());
+        proveedor.setEmpresa(empresa);
 
         return proveedorRepository.save(proveedor);
     }

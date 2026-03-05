@@ -1,16 +1,17 @@
 package cl.aracridav.svua.inventario.tipoactivo.entity;
 
-import cl.aracridav.svua.empresa.entity.Empresa;
+import cl.aracridav.svua.shared.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
-@Data
+@Getter
+@Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
 @Table(name = "tipo_activo")
-public class TipoActivo {
+public class TipoActivo extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_tipo_activo")
@@ -24,8 +25,4 @@ public class TipoActivo {
 
     @Column(name = "vida_util_referencial_meses", nullable = false)
     private Integer vidaUtilReferencialMeses;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_empresa", nullable = false, updatable = false)
-    private Empresa empresa;
 }

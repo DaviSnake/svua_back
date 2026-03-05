@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import cl.aracridav.svua.auth.dto.request.ChangePasswordRequest;
+import cl.aracridav.svua.shared.util.SecurityUtils;
 import cl.aracridav.svua.usuario.dto.request.RegisterRequest;
 import cl.aracridav.svua.usuario.dto.request.UpdateUsuarioRequest;
 import cl.aracridav.svua.usuario.dto.response.UsuarioResponse;
@@ -20,20 +21,21 @@ import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/svua/{empresaId}/usuarios")
+@RequestMapping("/api/v1/svua/usuarios")
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
 
     @PreAuthorize(
         "hasRole('SUPER_ADMIN') or " +
-        "(hasAuthority('USUARIO_CREATE') and " +
-        "#empresaId == authentication.principal.empresaId)"
+        "(hasAuthority('USUARIO_CREATE')) "
     )
     @PostMapping
-    public ResponseEntity<UsuarioResponse> register(@PathVariable Long empresaId, @RequestBody RegisterRequest request) {
+    public ResponseEntity<UsuarioResponse> register(@RequestBody RegisterRequest request) {
 
-         UsuarioResponse response = usuarioService.registrarUsuario(request, empresaId);
+        Long empresaId = SecurityUtils.getEmpresaId();
+        
+        UsuarioResponse response = usuarioService.registrarUsuario(request, empresaId);
 
         return ResponseEntity
             .status(HttpStatus.CREATED)
@@ -42,13 +44,13 @@ public class UsuarioController {
 
     @PreAuthorize(
         "hasRole('SUPER_ADMIN') or " +
-        "(hasAuthority('USUARIO_DELETE') and " +
-        "#empresaId == authentication.principal.empresaId)"
+        "(hasAuthority('USUARIO_DELETE'))"
     )
     @DeleteMapping("/{usuarioId}")
     public ResponseEntity<Void> eliminar(
-            @PathVariable Long empresaId,
             @PathVariable Long usuarioId) {
+
+        Long empresaId = SecurityUtils.getEmpresaId();
 
         usuarioService.eliminarUsuario(empresaId, usuarioId);
 
@@ -58,14 +60,14 @@ public class UsuarioController {
 
     @PreAuthorize(
         "hasRole('SUPER_ADMIN') or " +
-        "(hasAuthority('USUARIO_UPDATE') and " +
-        "#empresaId == authentication.principal.empresaId)"
+        "(hasAuthority('USUARIO_UPDATE'))"
     )
     @PutMapping("/{usuarioId}")
     public ResponseEntity<UsuarioResponse> actualizar(
-            @PathVariable Long empresaId,
             @PathVariable Long usuarioId,
             @RequestBody UpdateUsuarioRequest request) {
+
+        Long empresaId = SecurityUtils.getEmpresaId();
 
         UsuarioResponse response =
                 usuarioService.actualizarUsuario(empresaId, usuarioId, request);
@@ -76,10 +78,11 @@ public class UsuarioController {
     @PreAuthorize("isAuthenticated()")
     @PutMapping("/{usuarioId}/password")
     public ResponseEntity<?> cambiarPassword(
-            @PathVariable Long empresaId,
             @PathVariable Long usuarioId,
             @RequestBody ChangePasswordRequest request) {
 
+        Long empresaId = SecurityUtils.getEmpresaId();
+        
         usuarioService.cambiarPassword(empresaId, usuarioId, request);
 
         return ResponseEntity.noContent().build();

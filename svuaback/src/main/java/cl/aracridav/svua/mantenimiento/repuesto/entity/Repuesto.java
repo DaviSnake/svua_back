@@ -2,17 +2,18 @@ package cl.aracridav.svua.mantenimiento.repuesto.entity;
 
 import java.math.BigDecimal;
 
-import cl.aracridav.svua.empresa.entity.Empresa;
+import cl.aracridav.svua.shared.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
+@Getter
+@Setter
 @Entity
-@Data
 @Table(name = "repuesto")
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Repuesto {
+public class Repuesto extends BaseEntity {
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,9 +37,5 @@ public class Repuesto {
 
     @Column(nullable = false)
     private Boolean activo;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_empresa", nullable = false, updatable = false)
-    private Empresa empresa;
 
 }

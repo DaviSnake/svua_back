@@ -6,6 +6,7 @@ import cl.aracridav.svua.empresa.dto.request.CreateEmpresaWithAdminRequest;
 import cl.aracridav.svua.empresa.dto.request.UpdateEmpresaRequest;
 import cl.aracridav.svua.empresa.dto.request.UpdatePlanEmpresaRequest;
 import cl.aracridav.svua.empresa.dto.response.EmpresaResponse;
+import jakarta.servlet.http.HttpServletRequest;
 
 public interface EmpresaService {
 
@@ -19,6 +20,6 @@ public interface EmpresaService {
 
     public EmpresaResponse registrarEmpresaConAdmin(CreateEmpresaWithAdminRequest request);
 
-    public AuthResponse onboarding(CreateEmpresaWithAdminRequest request);
+    public AuthResponse onboarding(CreateEmpresaWithAdminRequest request, HttpServletRequest httpRequest);
 
 }

@@ -1,16 +1,17 @@
 package cl.aracridav.svua.inventario.ubicacion.entity;
 
-import cl.aracridav.svua.empresa.entity.Empresa;
+import cl.aracridav.svua.shared.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
-@Data
+@Getter
+@Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
 @Table(name = "ubicacion")
-public class Ubicacion {
+public class Ubicacion extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_ubicacion")
@@ -24,8 +25,4 @@ public class Ubicacion {
 
     @Column(length = 255)
     private String direccion;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_empresa", nullable = false, updatable = false)
-    private Empresa empresa;
 }

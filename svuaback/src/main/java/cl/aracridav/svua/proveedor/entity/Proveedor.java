@@ -1,10 +1,11 @@
 package cl.aracridav.svua.proveedor.entity;
 
-import cl.aracridav.svua.empresa.entity.Empresa;
+import cl.aracridav.svua.shared.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
-@Data
+@Getter
+@Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -15,7 +16,7 @@ import lombok.*;
         @UniqueConstraint(columnNames = "rut")
     }
 )
-public class Proveedor {
+public class Proveedor extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_proveedor")
@@ -35,8 +36,4 @@ public class Proveedor {
 
     @Column(length = 150)
     private String email;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_empresa", nullable = false, updatable = false)
-    private Empresa empresa;
 }

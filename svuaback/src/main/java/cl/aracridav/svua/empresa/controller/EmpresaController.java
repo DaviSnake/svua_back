@@ -18,6 +18,7 @@ import cl.aracridav.svua.empresa.dto.request.UpdateEmpresaRequest;
 import cl.aracridav.svua.empresa.dto.request.UpdatePlanEmpresaRequest;
 import cl.aracridav.svua.empresa.dto.response.EmpresaResponse;
 import cl.aracridav.svua.empresa.service.EmpresaService;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -90,10 +91,10 @@ public class EmpresaController {
 
     @PostMapping("/onboardinglogueado")
     public ResponseEntity<AuthResponse> onboarding(
-            @RequestBody CreateEmpresaWithAdminRequest request) {
+            @RequestBody CreateEmpresaWithAdminRequest request, HttpServletRequest httpRequest) {
 
         AuthResponse response =
-                empresaService.onboarding(request);
+                empresaService.onboarding(request, httpRequest);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)

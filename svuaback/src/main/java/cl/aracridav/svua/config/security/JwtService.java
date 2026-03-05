@@ -2,6 +2,7 @@ package cl.aracridav.svua.config.security;
 
 import java.util.Date;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
@@ -9,12 +10,17 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class JwtService {
 
-    private static final String SECRET_KEY = "ARACRIDAV_SVUA_586E3272357538782F413F4428472B4B6250655368566B597033733676397924";
-    private static final Long JWT_TIME_VALIDITY = (long) (1000 * 60 * 20);
+    @Value("${jwt.secret}")
+    private String TU_SECRET_BASE64;
+
+    @Value("${jwt.expiration-token}")
+    private Long JWT_TIME_VALIDITY;
 
     public String generateToken(UserDetails user) {
         return Jwts.builder()
@@ -22,7 +28,7 @@ public class JwtService {
                 .claim("role", user.getAuthorities().iterator().next().getAuthority())
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + JWT_TIME_VALIDITY)) // 2min
-                .signWith(Keys.hmacShaKeyFor(SECRET_KEY.getBytes()), SignatureAlgorithm.HS256)
+                .signWith(Keys.hmacShaKeyFor(TU_SECRET_BASE64.getBytes()), SignatureAlgorithm.HS256)
                 .compact();
     }
 
@@ -41,7 +47,7 @@ public class JwtService {
                 .claim("userName", user.getUsername())
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + JWT_TIME_VALIDITY))
-                .signWith(Keys.hmacShaKeyFor(SECRET_KEY.getBytes()), SignatureAlgorithm.HS256)
+                .signWith(Keys.hmacShaKeyFor(TU_SECRET_BASE64.getBytes()), SignatureAlgorithm.HS256)
                 .compact();
     }
 
@@ -51,7 +57,7 @@ public class JwtService {
 
     private Claims getClaims(String token) {
         return Jwts.parserBuilder()
-                .setSigningKey(SECRET_KEY.getBytes())
+                .setSigningKey(TU_SECRET_BASE64.getBytes())
                 .build()
                 .parseClaimsJws(token)
                 .getBody();

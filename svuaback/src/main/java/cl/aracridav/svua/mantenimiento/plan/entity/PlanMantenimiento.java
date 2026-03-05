@@ -2,18 +2,19 @@ package cl.aracridav.svua.mantenimiento.plan.entity;
 
 import java.time.LocalDate;
 
-import cl.aracridav.svua.empresa.entity.Empresa;
 import cl.aracridav.svua.inventario.activo.entity.Activo;
+import cl.aracridav.svua.shared.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
-@Data
+@Getter
+@Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
 @Table(name = "plan_mantenimiento")
-public class PlanMantenimiento {
+public class PlanMantenimiento extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_plan")
@@ -41,8 +42,4 @@ public class PlanMantenimiento {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_activo", nullable = false, updatable = false)
     private Activo activo;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_empresa", nullable = false, updatable = false)
-    private Empresa empresa;
 }

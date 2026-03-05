@@ -5,24 +5,25 @@ import java.time.LocalDate;
 import java.util.List;
 
 import cl.aracridav.svua.depreciacion.entity.Depreciacion;
-import cl.aracridav.svua.empresa.entity.Empresa;
 import cl.aracridav.svua.inventario.historial.entity.HistorialEstadoActivo;
 import cl.aracridav.svua.inventario.tipoactivo.entity.TipoActivo;
 import cl.aracridav.svua.inventario.ubicacion.entity.Ubicacion;
 import cl.aracridav.svua.mantenimiento.orden.entity.OrdenMantenimiento;
 import cl.aracridav.svua.mantenimiento.plan.entity.PlanMantenimiento;
 import cl.aracridav.svua.proveedor.entity.Proveedor;
+import cl.aracridav.svua.shared.entity.BaseEntity;
 import cl.aracridav.svua.shared.enums.EstadoActivo;
 import jakarta.persistence.*;
 import lombok.*;
 
-@Data
+@Getter
+@Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
 @Table(name = "activo")
-public class Activo {
+public class Activo extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_activo")
@@ -74,10 +75,6 @@ public class Activo {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "proveedor_id", nullable = false, updatable = false)
     private Proveedor proveedor;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_empresa", nullable = false, updatable = false)
-    private Empresa empresa;
 
     @Column(name = "fecha_baja")
     private LocalDate fechaBaja;

@@ -36,7 +36,7 @@ public class ActivoServiceImpl implements ActivoService {
     private final EmpresaRepository empresaRepository;
 
     @Override
-    public Activo crearActivo(ActivoCreateRequest activoCreateRequest) {
+    public Activo crearActivo(Long empresaId, ActivoCreateRequest activoCreateRequest) {
 
          if (activoRepository.existsByCodigoInterno(activoCreateRequest.getCodigoInterno())) {
             throw new BusinessException("El código interno ya existe");
@@ -51,9 +51,9 @@ public class ActivoServiceImpl implements ActivoService {
         Proveedor proveedor = proveedorRepository.findById(activoCreateRequest.getProveedorId())
                 .orElseThrow(() -> new BusinessException("Proveedor no existe"));
 
-        Empresa empresa = empresaRepository.findById(activoCreateRequest.getEmpresaId())
+        Empresa empresa = empresaRepository.findById(empresaId)
             .orElseThrow(() -> new BusinessException("Empresa no encontrado")
-            );
+        );
 
         if (activoRepository.existsByCodigoInterno(
                 activoCreateRequest.getCodigoInterno()
@@ -64,22 +64,21 @@ public class ActivoServiceImpl implements ActivoService {
         activoCreateRequest.setEstadoActual(EstadoActivo.OPERATIVO);
         activoCreateRequest.setFechaAdquisicion(LocalDate.now());
 
-        Activo activo = Activo.builder()
-                .codigoInterno(activoCreateRequest.getCodigoInterno())
-                .nombre(activoCreateRequest.getNombre())
-                .descripcion(activoCreateRequest.getDescripcion())
-                .tipoActivo(tipoActivo)
-                .marca(activoCreateRequest.getMarca())
-                .modelo(activoCreateRequest.getModelo())
-                .numeroSerie(activoCreateRequest.getNumeroSerie())
-                .fechaAdquisicion(activoCreateRequest.getFechaAdquisicion())
-                .valorAdquisicion(activoCreateRequest.getValorAdquisicion())
-                .vidaUtilMeses(activoCreateRequest.getVidaUtilMeses())
-                .estadoActual(EstadoActivo.OPERATIVO)
-                .ubicacion(ubicacion)
-                .proveedor(proveedor)
-                .empresa(empresa)
-                .build();
+        Activo activo = new Activo();
+        activo.setCodigoInterno(activoCreateRequest.getCodigoInterno());       
+        activo.setNombre(activoCreateRequest.getNombre());       
+        activo.setDescripcion(activoCreateRequest.getDescripcion());       
+        activo.setTipoActivo(tipoActivo);       
+        activo.setMarca(activoCreateRequest.getMarca());       
+        activo.setModelo(activoCreateRequest.getModelo());       
+        activo.setNumeroSerie(activoCreateRequest.getNumeroSerie());       
+        activo.setFechaAdquisicion(activoCreateRequest.getFechaAdquisicion());       
+        activo.setValorAdquisicion(activoCreateRequest.getValorAdquisicion());       
+        activo.setVidaUtilMeses(activoCreateRequest.getVidaUtilMeses());       
+        activo.setEstadoActual(EstadoActivo.OPERATIVO);       
+        activo.setUbicacion(ubicacion);       
+        activo.setProveedor(proveedor);       
+        activo.setEmpresa(empresa);       
 
         return activoRepository.save(activo);
     }
@@ -114,16 +113,16 @@ public class ActivoServiceImpl implements ActivoService {
 
         activo.setEstadoActual(estado);
 
-        historialRepository.save(
-            new HistorialEstadoActivo(
-                null,
-                estado,
-                LocalDateTime.now(),
-                "Cambio automático",
-                activo,
-                empresa
-            )
-        );
+        HistorialEstadoActivo  historialEstadoActivo = new HistorialEstadoActivo();
+
+        historialEstadoActivo.setEstado(estado);
+        historialEstadoActivo.setFecha(LocalDateTime.now());
+        historialEstadoActivo.setComentario("Cambio automático");
+        historialEstadoActivo.setActivo(activo);
+        historialEstadoActivo.setEmpresa(empresa);
+
+
+        historialRepository.save(historialEstadoActivo);
     }
 
 }
