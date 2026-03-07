@@ -1,5 +1,8 @@
 package cl.aracridav.svua.shared.entity;
 
+import org.hibernate.annotations.Filter;
+import org.hibernate.annotations.FilterDef;
+import org.hibernate.annotations.ParamDef;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import cl.aracridav.svua.empresa.entity.Empresa;
@@ -12,6 +15,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 @MappedSuperclass
+@FilterDef(name = "empresaFilter", parameters = @ParamDef(name = "empresaId", type = Long.class))
+@Filter(name = "empresaFilter", condition = "empresa_id = :empresaId")
 @Getter
 @Setter
 @EntityListeners(AuditingEntityListener.class)
