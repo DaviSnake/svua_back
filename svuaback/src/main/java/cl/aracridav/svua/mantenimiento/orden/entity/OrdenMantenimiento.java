@@ -4,8 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-import cl.aracridav.svua.empresa.entity.Empresa;
 import cl.aracridav.svua.inventario.activo.entity.Activo;
+import cl.aracridav.svua.mantenimiento.ordenrepuesto.entity.OrdenRepuesto;
 import cl.aracridav.svua.mantenimiento.plan.entity.PlanMantenimiento;
 import cl.aracridav.svua.mantenimiento.plan.entity.TipoMantenimiento;
 import cl.aracridav.svua.shared.entity.BaseEntity;
@@ -60,8 +60,4 @@ public class OrdenMantenimiento extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_plan", nullable = false, updatable = false)
     private PlanMantenimiento planMantenimiento;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_empresa", nullable = false, updatable = false)
-    private Empresa empresa;
 }

@@ -3,19 +3,25 @@ package cl.aracridav.svua.mantenimiento.orden.service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import cl.aracridav.svua.empresa.entity.Empresa;
+import cl.aracridav.svua.empresa.repository.EmpresaRepository;
 import cl.aracridav.svua.inventario.activo.entity.Activo;
 import cl.aracridav.svua.inventario.activo.repository.ActivoRepository;
+import cl.aracridav.svua.mantenimiento.orden.dto.request.OrdenMantenimientoRequest;
+import cl.aracridav.svua.mantenimiento.orden.dto.response.OrdenMantenimientoResponse;
 import cl.aracridav.svua.mantenimiento.orden.entity.EstadoOrden;
 import cl.aracridav.svua.mantenimiento.orden.entity.OrdenMantenimiento;
 import cl.aracridav.svua.mantenimiento.orden.repository.OrdenMantenimientoRepository;
 import cl.aracridav.svua.mantenimiento.plan.entity.PlanMantenimiento;
-import cl.aracridav.svua.mantenimiento.plan.entity.TipoMantenimiento;
 import cl.aracridav.svua.mantenimiento.plan.repository.PlanMantenimientoRepository;
 import cl.aracridav.svua.shared.exception.BusinessException;
+import cl.aracridav.svua.shared.mappers.GeneralMapper;
+import cl.aracridav.svua.shared.util.SecurityUtils;
 import cl.aracridav.svua.usuario.entity.Usuario;
 import cl.aracridav.svua.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +35,8 @@ public class OrdenMantenimientoServiceImpl implements OrdenMantenimientoService 
     private final ActivoRepository activoRepository;
     private final UsuarioRepository usuarioRepository;
     private final PlanMantenimientoRepository planRepository;
+    private final EmpresaRepository empresaRepository;
+    private final GeneralMapper generalMapper;
 
     public OrdenMantenimiento ejecutarOrden(Long idOrden) {
 
@@ -56,37 +64,47 @@ public class OrdenMantenimientoServiceImpl implements OrdenMantenimientoService 
      * CREAR ORDEN MANUAL
      * =========================================
      */
-    public OrdenMantenimiento crearOrden(
-            Long activoId,
-            Long usuarioId,
-            TipoMantenimiento tipo,
-            LocalDate fechaProgramada,
-            String observaciones
-    ) {
+    public OrdenMantenimientoResponse crearOrden(OrdenMantenimientoRequest request) {
 
-        Activo activo = activoRepository.findById(activoId)
+        Long empresaId = SecurityUtils.getEmpresaId();
+
+        Empresa empresa = empresaRepository.findById(empresaId)
+            .orElseThrow(() -> new BusinessException("Empresa no encontrada"));
+
+        Activo activo = activoRepository.findById(request.getActivoId())
                 .orElseThrow(() -> new BusinessException("Activo no existe"));
 
-        Usuario usuario = usuarioRepository.findById(usuarioId)
+        Usuario usuario = usuarioRepository.findById(request.getUsuarioId())
                 .orElseThrow(() -> new BusinessException("Usuario no existe"));
+
+        PlanMantenimiento plan = planRepository.findById(request.getPlanMantenimientoId())
+                .orElseThrow(() -> new BusinessException("Plan mantenimiento no encontrado"));
 
         // 🔥 Regla: no permitir otra orden pendiente
         boolean existePendiente = ordenRepository
-                .existsByActivoIdAndEstado(activoId, EstadoOrden.PENDIENTE);
+                .existsByActivoIdAndEstado(request.getActivoId(), EstadoOrden.PENDIENTE);
 
         if (existePendiente) {
             throw new BusinessException("Ya existe una orden pendiente para este activo");
         }
 
         OrdenMantenimiento orden = new OrdenMantenimiento();
+
+        orden.setFechaProgramada(request.getFechaProgramada());
+        orden.setTipoMantenimiento(request.getTipoMantenimiento());
+        orden.setEstado(request.getEstado());
+        orden.setCosto(request.getCosto());
+        orden.setObservaciones(request.getObservaciones());
+
         orden.setActivo(activo);
         orden.setUsuario(usuario);
-        orden.setTipoMantenimiento(tipo);
-        orden.setFechaProgramada(fechaProgramada);
-        orden.setEstado(EstadoOrden.PENDIENTE);
-        orden.setObservaciones(observaciones);
+        orden.setPlanMantenimiento(plan);
 
-        return ordenRepository.save(orden);
+        orden.setEmpresa(empresa);
+
+        OrdenMantenimiento ordenMantenimientoGuardada = ordenRepository.save(orden);
+
+        return generalMapper.mapOrdenMantenimientoResponse(ordenMantenimientoGuardada);
     }
 
     /*
@@ -180,6 +198,25 @@ public class OrdenMantenimientoServiceImpl implements OrdenMantenimientoService 
     @Transactional(readOnly = true)
     public List<OrdenMantenimiento> obtenerOrdenesVencidas() {
         return ordenRepository.findOrdenesVencidas(LocalDate.now());
+    }
+
+    /*
+     * =========================================
+     * LISTAR ÓRDENES EMPRESAS
+     * =========================================
+     */
+    @Transactional(readOnly = true)
+    public List<OrdenMantenimientoResponse> listarOrdenesEmpresa() {
+
+        Long empresaId = SecurityUtils.getEmpresaId();
+
+        Empresa empresa = empresaRepository.findById(empresaId)
+            .orElseThrow(() -> new BusinessException("Empresa no encontrada"));
+
+        return ordenRepository.findByEmpresaId(empresa.getId())
+                .stream()
+                .map(generalMapper::mapOrdenMantenimientoResponse)
+                .collect(Collectors.toList());
     }
 
 }

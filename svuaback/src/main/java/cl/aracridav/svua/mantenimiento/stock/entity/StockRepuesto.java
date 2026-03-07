@@ -16,11 +16,11 @@ import lombok.*;
 public class StockRepuesto extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_repuesto")
+    @Column(name = "id_stock_repuesto")
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_stock_repuesto", nullable = false, updatable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_repuesto", nullable = false)
     private Repuesto repuesto;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

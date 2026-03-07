@@ -7,7 +7,7 @@ import cl.aracridav.svua.shared.enums.EstadoActivo;
 
 public interface ActivoService {
 
-    ActivoResponse crearActivo(Long empresaId, ActivoCreateRequest activo);
+    ActivoResponse crearActivo(Long empresaId, ActivoCreateRequest nuevoEstado);
     Activo darDeBaja(Long idActivo, String motivo);
     void actualizarEstado(Long idActivo, EstadoActivo estado);
 

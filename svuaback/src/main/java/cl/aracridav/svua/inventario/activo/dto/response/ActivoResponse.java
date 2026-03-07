@@ -5,6 +5,7 @@ import java.time.LocalDate;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
+import cl.aracridav.svua.shared.dto.response.EmpresaDTO;
 import cl.aracridav.svua.shared.enums.EstadoActivo;
 import lombok.*;
 

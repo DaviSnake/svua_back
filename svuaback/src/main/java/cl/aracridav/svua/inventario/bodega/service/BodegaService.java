@@ -1,0 +1,20 @@
+package cl.aracridav.svua.inventario.bodega.service;
+
+import java.util.List;
+
+import cl.aracridav.svua.inventario.bodega.dto.request.BodegaRequest;
+import cl.aracridav.svua.inventario.bodega.dto.response.BodegaResponse;
+
+public interface BodegaService {
+
+    BodegaResponse crear(BodegaRequest request);
+
+    List<BodegaResponse> listar();
+
+    BodegaResponse obtener(Long id);
+
+    BodegaResponse actualizar(Long id, BodegaRequest request);
+
+    void eliminar(Long id);
+
+}

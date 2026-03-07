@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import cl.aracridav.svua.inventario.activo.entity.Activo;
 import cl.aracridav.svua.shared.entity.BaseEntity;
 import cl.aracridav.svua.shared.enums.EstadoActivo;
+import cl.aracridav.svua.usuario.entity.Usuario;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -34,4 +35,8 @@ public class HistorialEstadoActivo extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_activo", nullable = false, updatable = false)
     private Activo activo;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_usuario", nullable = false, updatable = false)
+    private Usuario usuario;
 }

@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import cl.aracridav.svua.inventario.activo.entity.Activo;
 import cl.aracridav.svua.inventario.historial.entity.HistorialEstadoActivo;
 import cl.aracridav.svua.shared.enums.EstadoActivo;
 
@@ -67,5 +68,7 @@ public interface HistorialEstadoActivoRepository extends JpaRepository<Historial
     List<HistorialEstadoActivo> 
     findEventosPorEstado(@Param("activoId") Long activoId,
                          @Param("estado") EstadoActivo estado);
+
+    List<HistorialEstadoActivo> findByActivoOrderByFechaDesc(Activo activo);
 
 }

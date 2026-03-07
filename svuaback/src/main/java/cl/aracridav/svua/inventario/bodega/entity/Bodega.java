@@ -21,4 +21,7 @@ public class Bodega extends BaseEntity {
 
     private String ubicacionFisica;
 
+    @Column(nullable = false)
+    private Boolean activa;
+
 }

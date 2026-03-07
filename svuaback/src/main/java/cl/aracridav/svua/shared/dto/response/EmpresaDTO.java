@@ -1,4 +1,4 @@
-package cl.aracridav.svua.inventario.activo.dto.response;
+package cl.aracridav.svua.shared.dto.response;
 
 import cl.aracridav.svua.empresa.entity.TipoPlan;
 import lombok.*;

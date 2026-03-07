@@ -1,7 +1,6 @@
 package cl.aracridav.svua.inventario.activo.service;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 import org.springframework.stereotype.Service;
 
@@ -11,8 +10,7 @@ import cl.aracridav.svua.inventario.activo.dto.request.ActivoCreateRequest;
 import cl.aracridav.svua.inventario.activo.dto.response.ActivoResponse;
 import cl.aracridav.svua.inventario.activo.entity.Activo;
 import cl.aracridav.svua.inventario.activo.repository.ActivoRepository;
-import cl.aracridav.svua.inventario.historial.entity.HistorialEstadoActivo;
-import cl.aracridav.svua.inventario.historial.repository.HistorialEstadoActivoRepository;
+import cl.aracridav.svua.inventario.historial.service.HistorialEstadoActivoService;
 import cl.aracridav.svua.inventario.tipoactivo.entity.TipoActivo;
 import cl.aracridav.svua.inventario.tipoactivo.repository.TipoActivoRepository;
 import cl.aracridav.svua.inventario.ubicacion.entity.Ubicacion;
@@ -31,11 +29,11 @@ import lombok.RequiredArgsConstructor;
 public class ActivoServiceImpl implements ActivoService {
 
     private final ActivoRepository activoRepository;
-    private final HistorialEstadoActivoRepository historialRepository;
     private final TipoActivoRepository tipoActivoRepository;
     private final UbicacionRepository ubicacionRepository;
     private final ProveedorRepository proveedorRepository;
     private final EmpresaRepository empresaRepository;
+    private final HistorialEstadoActivoService hEstadoActivoService;
     private final GeneralMapper generalMapper;
 
     @Override
@@ -104,30 +102,20 @@ public class ActivoServiceImpl implements ActivoService {
     }
 
     @Override
-    public void actualizarEstado(Long idActivo, EstadoActivo estado) {
+    public void actualizarEstado(Long idActivo, EstadoActivo nuevoEstado) {
 
         Activo activo = activoRepository.findById(idActivo)
             .orElseThrow(() ->
                 new BusinessException("Activo no encontrado")
-            );
+        );
 
-        Empresa empresa = empresaRepository.findById(idActivo)
-            .orElseThrow(() ->
-                new BusinessException("Empresa no encontrado")
-            );
+        activo.setEstadoActual(nuevoEstado);
 
-        activo.setEstadoActual(estado);
-
-        HistorialEstadoActivo  historialEstadoActivo = new HistorialEstadoActivo();
-
-        historialEstadoActivo.setEstado(estado);
-        historialEstadoActivo.setFecha(LocalDateTime.now());
-        historialEstadoActivo.setComentario("Cambio automático");
-        historialEstadoActivo.setActivo(activo);
-        historialEstadoActivo.setEmpresa(empresa);
-
-
-        historialRepository.save(historialEstadoActivo);
+        hEstadoActivoService.registrarCambioEstado(
+            activo.getId(),
+            nuevoEstado,
+            "Cambio automático de estado"
+        );
     }
 
 }

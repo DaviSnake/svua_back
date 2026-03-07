@@ -1,9 +1,11 @@
-package cl.aracridav.svua.mantenimiento.orden.entity;
+package cl.aracridav.svua.mantenimiento.ordenrepuesto.entity;
 
 import java.math.BigDecimal;
 
+import cl.aracridav.svua.mantenimiento.orden.entity.OrdenMantenimiento;
 import cl.aracridav.svua.mantenimiento.repuesto.entity.Repuesto;
 import cl.aracridav.svua.shared.entity.BaseEntity;
+import cl.aracridav.svua.usuario.entity.Usuario;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -33,4 +35,8 @@ public class OrdenRepuesto extends BaseEntity {
     private BigDecimal costoUnitario;
 
     private BigDecimal costoTotal;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_usuario", nullable = false, updatable = false)
+    private Usuario usuario;
 }

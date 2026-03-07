@@ -66,4 +66,6 @@ public interface OrdenMantenimientoRepository extends JpaRepository<OrdenManteni
     List<OrdenMantenimiento> 
         findOrdenesVencidas(@Param("fechaActual") LocalDate fechaActual);
 
+    List<OrdenMantenimiento> findByEmpresaId(Long empresaId);
+
 }

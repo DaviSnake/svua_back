@@ -1,21 +1,15 @@
 package cl.aracridav.svua.mantenimiento.orden.service;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 
+import cl.aracridav.svua.mantenimiento.orden.dto.request.OrdenMantenimientoRequest;
+import cl.aracridav.svua.mantenimiento.orden.dto.response.OrdenMantenimientoResponse;
 import cl.aracridav.svua.mantenimiento.orden.entity.OrdenMantenimiento;
-import cl.aracridav.svua.mantenimiento.plan.entity.TipoMantenimiento;
 
 public interface OrdenMantenimientoService {
 
-    public OrdenMantenimiento crearOrden(
-            Long activoId,
-            Long usuarioId,
-            TipoMantenimiento tipo,
-            LocalDate fechaProgramada,
-            String observaciones
-    );
+    public OrdenMantenimientoResponse crearOrden(OrdenMantenimientoRequest request);
 
     public OrdenMantenimiento generarDesdePlan(Long planId, Long usuarioId);
 
@@ -30,4 +24,6 @@ public interface OrdenMantenimientoService {
     public List<OrdenMantenimiento> obtenerOrdenesVencidas();
 
     public OrdenMantenimiento ejecutarOrden(Long idOrden);
+
+    public List<OrdenMantenimientoResponse> listarOrdenesEmpresa();
 }

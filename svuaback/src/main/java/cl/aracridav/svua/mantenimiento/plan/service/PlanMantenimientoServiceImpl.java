@@ -6,15 +6,20 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import cl.aracridav.svua.empresa.entity.Empresa;
+import cl.aracridav.svua.empresa.repository.EmpresaRepository;
 import cl.aracridav.svua.inventario.activo.entity.Activo;
 import cl.aracridav.svua.inventario.activo.repository.ActivoRepository;
 import cl.aracridav.svua.mantenimiento.orden.entity.EstadoOrden;
 import cl.aracridav.svua.mantenimiento.orden.entity.OrdenMantenimiento;
 import cl.aracridav.svua.mantenimiento.orden.repository.OrdenMantenimientoRepository;
-import cl.aracridav.svua.mantenimiento.plan.dto.PlanMantenimientoCreateRequest;
+import cl.aracridav.svua.mantenimiento.plan.dto.request.PlanMantenimientoCreateRequest;
+import cl.aracridav.svua.mantenimiento.plan.dto.response.PlanMantenimientoReponse;
 import cl.aracridav.svua.mantenimiento.plan.entity.PlanMantenimiento;
 import cl.aracridav.svua.mantenimiento.plan.repository.PlanMantenimientoRepository;
 import cl.aracridav.svua.shared.exception.BusinessException;
+import cl.aracridav.svua.shared.mappers.GeneralMapper;
+import cl.aracridav.svua.shared.util.SecurityUtils;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
@@ -27,11 +32,13 @@ public class PlanMantenimientoServiceImpl implements PlanMantenimientoService {
     private final PlanMantenimientoRepository repository;
     private final ActivoRepository activoRepository;
     private final OrdenMantenimientoRepository ordenRepository;
+    private final EmpresaRepository empresaRepository;
+    private final GeneralMapper generalMapper;
 
     @Override
-    public PlanMantenimiento crear(Long activoId, PlanMantenimientoCreateRequest request) {
+    public PlanMantenimientoReponse crear(PlanMantenimientoCreateRequest request) {
 
-        Activo activo = activoRepository.findById(activoId)
+        Activo activo = activoRepository.findById(request.getActivoId())
                 .orElseThrow(() -> new BusinessException("Activo no encontrado"));
 
         PlanMantenimiento plan = new PlanMantenimiento();
@@ -43,11 +50,13 @@ public class PlanMantenimientoServiceImpl implements PlanMantenimientoService {
         plan.setProximaEjecucion(LocalDate.now().plusDays(request.getFrecuenciaDias()));
         plan.setActivo(activo);
 
-        return repository.save(plan);
+        PlanMantenimiento planGuardado = repository.save(plan);
+
+        return generalMapper.mapPlanMantenimientotoResponse(planGuardado);
     }
 
     @Override
-    public PlanMantenimiento actualizar(Long id, PlanMantenimientoCreateRequest request) {
+    public PlanMantenimientoReponse actualizar(Long id, PlanMantenimientoCreateRequest request) {
 
         PlanMantenimiento plan = repository.findById(id)
                 .orElseThrow(() -> new BusinessException("Plan no encontrado"));
@@ -56,7 +65,9 @@ public class PlanMantenimientoServiceImpl implements PlanMantenimientoService {
         plan.setFrecuenciaDias(request.getFrecuenciaDias());
         plan.setDescripcion(request.getDescripcion());
 
-        return repository.save(plan);
+        PlanMantenimiento planGuardado = repository.save(plan);
+
+        return generalMapper.mapPlanMantenimientotoResponse(planGuardado);
     }
 
     @Override
@@ -69,10 +80,35 @@ public class PlanMantenimientoServiceImpl implements PlanMantenimientoService {
         repository.save(plan);
     }
 
+    public PlanMantenimientoReponse obtener(Long id) {
+
+        PlanMantenimiento entity = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Plan no encontrado"));
+
+        return generalMapper.mapPlanMantenimientotoResponse(entity);
+    }
+
+    public List<PlanMantenimientoReponse> listar() {
+
+        Long empresaId = SecurityUtils.getEmpresaId();
+
+        Empresa empresa = empresaRepository.findById(empresaId)
+            .orElseThrow(() -> new BusinessException("Empresa no encontrada"));
+
+        return repository.findByEmpresaId(empresa.getId())
+                .stream()
+                .map(generalMapper::mapPlanMantenimientotoResponse)
+                .toList();
+    }
+
     @Override
     @Transactional
-    public List<PlanMantenimiento> obtenerPlanesVencidos() {
-        return repository.findByEstaActivoTrueAndProximaEjecucionLessThanEqual(LocalDate.now());
+    public List<PlanMantenimientoReponse> obtenerPlanesVencidos() {
+        
+        return repository.findByEstaActivoTrueAndProximaEjecucionLessThanEqual(LocalDate.now())
+            .stream()
+            .map(generalMapper::mapPlanMantenimientotoResponse)
+            .toList();
     }
     
     /**
@@ -81,14 +117,14 @@ public class PlanMantenimientoServiceImpl implements PlanMantenimientoService {
     @Override
     public void procesarPlanesVencidos() {
 
-        List<PlanMantenimiento> planesVencidos = obtenerPlanesVencidos();
+        List<PlanMantenimientoReponse> planesVencidos = obtenerPlanesVencidos();
 
-        for (PlanMantenimiento plan : planesVencidos) {
+        for (PlanMantenimientoReponse plan : planesVencidos) {
 
             // 🔎 Verificar que no exista orden pendiente
             boolean existeOrdenPendiente = ordenRepository
                     .existsByActivoIdAndEstado(
-                            plan.getActivo().getId(),
+                            plan.getActivoId(),
                             EstadoOrden.PENDIENTE
                     );
 
@@ -96,9 +132,12 @@ public class PlanMantenimientoServiceImpl implements PlanMantenimientoService {
                 continue; // Evita duplicar órdenes
             }
 
+            Activo activo = activoRepository.findById(plan.getActivoId())
+                .orElseThrow(() -> new BusinessException("Activo no encontrado"));
+
             // 🛠 Crear orden preventiva automática
             OrdenMantenimiento orden = new OrdenMantenimiento();
-            orden.setActivo(plan.getActivo());
+            orden.setActivo(activo);
             orden.setFechaProgramada(LocalDate.now());
             orden.setTipoMantenimiento(plan.getTipoMantenimiento());
             orden.setEstado(EstadoOrden.PENDIENTE);
@@ -110,7 +149,16 @@ public class PlanMantenimientoServiceImpl implements PlanMantenimientoService {
             plan.setUltimaEjecucion(LocalDate.now());
             plan.setProximaEjecucion(LocalDate.now().plusDays(plan.getFrecuenciaDias()));
 
-            repository.save(plan);
+            PlanMantenimiento planAGuardar = new PlanMantenimiento();
+            planAGuardar.setTipoMantenimiento(plan.getTipoMantenimiento());
+            planAGuardar.setFrecuenciaDias(plan.getFrecuenciaDias());
+            planAGuardar.setDescripcion(plan.getDescripcion());
+            planAGuardar.setEstaActivo(plan.getEstaActivo());
+            planAGuardar.setUltimaEjecucion(plan.getProximaEjecucion());
+            planAGuardar.setProximaEjecucion(LocalDate.now().plusDays(plan.getFrecuenciaDias()));
+            planAGuardar.setActivo(activo);
+
+            repository.save(planAGuardar);
         }
     }
 

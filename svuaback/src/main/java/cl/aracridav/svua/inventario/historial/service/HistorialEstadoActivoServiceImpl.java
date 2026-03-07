@@ -3,15 +3,24 @@ package cl.aracridav.svua.inventario.historial.service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import cl.aracridav.svua.empresa.entity.Empresa;
+import cl.aracridav.svua.empresa.repository.EmpresaRepository;
 import cl.aracridav.svua.inventario.activo.entity.Activo;
 import cl.aracridav.svua.inventario.activo.repository.ActivoRepository;
+import cl.aracridav.svua.inventario.historial.dto.response.HistorialEstadoActivoResponse;
 import cl.aracridav.svua.inventario.historial.entity.HistorialEstadoActivo;
 import cl.aracridav.svua.inventario.historial.repository.HistorialEstadoActivoRepository;
 import cl.aracridav.svua.shared.enums.EstadoActivo;
+import cl.aracridav.svua.shared.exception.BusinessException;
+import cl.aracridav.svua.shared.mappers.GeneralMapper;
+import cl.aracridav.svua.shared.util.SecurityUtils;
+import cl.aracridav.svua.usuario.entity.Usuario;
+import cl.aracridav.svua.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -20,17 +29,28 @@ import lombok.RequiredArgsConstructor;
 public class HistorialEstadoActivoServiceImpl implements HistorialEstadoActivoService {
 
     private final HistorialEstadoActivoRepository historialRepository;
+    private final EmpresaRepository empresaRepository;
+    private final UsuarioRepository usuarioRepository;
     private final ActivoRepository activoRepository;
+    private final GeneralMapper generalMapper;
 
     @Override
-    public HistorialEstadoActivo registrarCambioEstado(
+    public void registrarCambioEstado(
             Long activoId,
             EstadoActivo nuevoEstado,
             String comentario) {
 
+        Long usuarioId = SecurityUtils.getUsuarioId();
+
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+            .orElseThrow(() -> new BusinessException("Usuario no encontrado"));
+
+        Empresa empresa = empresaRepository.findById(usuario.getEmpresa().getId())
+            .orElseThrow(() -> new BusinessException("Empresa no encontrada"));
+
         Activo activo = activoRepository.findById(activoId)
                 .orElseThrow(() -> 
-                    new RuntimeException("Activo no encontrado"));
+                    new BusinessException("Activo no encontrado"));
 
         // 🔎 Verificar último estado
         Optional<HistorialEstadoActivo> ultimoOpt =
@@ -40,7 +60,7 @@ public class HistorialEstadoActivoServiceImpl implements HistorialEstadoActivoSe
         if (ultimoOpt.isPresent() &&
             ultimoOpt.get().getEstado() == nuevoEstado) {
 
-            throw new RuntimeException(
+            throw new BusinessException(
                     "El activo ya se encuentra en ese estado");
         }
 
@@ -49,37 +69,44 @@ public class HistorialEstadoActivoServiceImpl implements HistorialEstadoActivoSe
         historial.setEstado(nuevoEstado);
         historial.setFecha(LocalDateTime.now());
         historial.setComentario(comentario);
+        historial.setUsuario(usuario);
+        historial.setEmpresa(empresa);
 
-        return historialRepository.save(historial);
+        historialRepository.save(historial);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<HistorialEstadoActivo> 
+    public List<HistorialEstadoActivoResponse> 
         obtenerHistorial(Long activoId) {
 
-        return historialRepository
-                .findByActivoIdOrderByFechaAsc(activoId);
+        return historialRepository.findByActivoIdOrderByFechaAsc(activoId)
+                .stream()
+                .map(generalMapper::mapHistorialEstadoActivoResponse)
+                .collect(Collectors.toList());
     }
+
 
     @Override
     @Transactional(readOnly = true)
-    public HistorialEstadoActivo 
-        obtenerUltimoEstado(Long activoId) {
+    public HistorialEstadoActivoResponse obtenerUltimoEstado(Long activoId) {
 
-        return historialRepository
-                .findTopByActivoIdOrderByFechaDesc(activoId)
-                .orElseThrow(() ->
-                        new RuntimeException(
-                                "No existe historial para el activo"));
-    }
+    HistorialEstadoActivo historial = historialRepository
+            .findTopByActivoIdOrderByFechaDesc(activoId)
+            .orElseThrow(() ->
+                    new BusinessException("No existe historial para el activo"));
+
+    return generalMapper.mapHistorialEstadoActivoResponse(historial);
+}
 
     @Override
     @Transactional(readOnly = true)
-    public List<HistorialEstadoActivo> 
+    public List<HistorialEstadoActivoResponse> 
         obtenerPorEstado(Long activoId, EstadoActivo estado) {
 
-        return historialRepository
-                .findByActivoIdAndEstado(activoId, estado);
+        return historialRepository.findByActivoIdAndEstado(activoId, estado)
+                .stream()
+                .map(generalMapper::mapHistorialEstadoActivoResponse)
+                .collect(Collectors.toList());
     }
 }

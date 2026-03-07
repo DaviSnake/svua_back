@@ -26,4 +26,13 @@ public interface PlanMantenimientoRepository extends JpaRepository<PlanMantenimi
         findByEstaActivoTrueAndProximaEjecucionLessThanEqual(LocalDate fecha);
 
      Optional<PlanMantenimiento> findByIdAndEmpresaId(Long id, Long empresaId);
+
+     List<PlanMantenimiento> findByEmpresaId(Long empresaId);
+
+    List<PlanMantenimiento> findByEmpresaIdAndEstaActivoTrue(Long empresaId);
+
+    List<PlanMantenimiento> findByEmpresaIdAndProximaEjecucionLessThanEqual(
+            Long empresaId,
+            LocalDate fecha
+    );
 }
