@@ -18,6 +18,10 @@ public class SecurityUtils {
                 .getContext()
                 .getAuthentication();
 
+        if (auth == null || !(auth.getPrincipal() instanceof UsuarioPrincipal)) {
+            throw new BusinessException("Usuario no autenticado");
+        }
+
         UsuarioPrincipal principal =
                 (UsuarioPrincipal) auth.getPrincipal();
 
