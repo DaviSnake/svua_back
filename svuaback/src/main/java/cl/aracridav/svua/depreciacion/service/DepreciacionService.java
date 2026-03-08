@@ -1,22 +1,14 @@
 package cl.aracridav.svua.depreciacion.service;
 
-import java.math.BigDecimal;
+import java.util.List;
 
-import cl.aracridav.svua.depreciacion.dto.DepreciacionCreateRequest;
-import cl.aracridav.svua.depreciacion.entity.Depreciacion;
+import cl.aracridav.svua.depreciacion.entity.DepreciacionMensual;
+import cl.aracridav.svua.inventario.activo.entity.Activo;
 
 public interface DepreciacionService {
 
-    Depreciacion crear(Long activoId, DepreciacionCreateRequest request);
+    public List<DepreciacionMensual> calcularYGuardarDepreciacion(Activo activo);
 
-    BigDecimal calcularDepreciacionMensual(Long activoId);
-
-    BigDecimal calcularMensual(Depreciacion dep);
-
-    BigDecimal calcularDepreciacionAcumulada(Long activoId);
-
-    BigDecimal calcularValorLibro(Long activoId);
-
-    Depreciacion obtenerPorActivo(Long activoId);
+    public List<DepreciacionMensual> obtenerDepreciacionesPorActivo(Activo activo);
 
 }

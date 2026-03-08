@@ -4,6 +4,7 @@ import java.time.LocalDate;
 
 import org.springframework.stereotype.Service;
 
+import cl.aracridav.svua.depreciacion.service.DepreciacionService;
 import cl.aracridav.svua.empresa.entity.Empresa;
 import cl.aracridav.svua.empresa.repository.EmpresaRepository;
 import cl.aracridav.svua.inventario.activo.dto.request.ActivoCreateRequest;
@@ -33,7 +34,10 @@ public class ActivoServiceImpl implements ActivoService {
     private final UbicacionRepository ubicacionRepository;
     private final ProveedorRepository proveedorRepository;
     private final EmpresaRepository empresaRepository;
+
     private final HistorialEstadoActivoService hEstadoActivoService;
+    private final DepreciacionService depreciacionService;
+    
     private final GeneralMapper generalMapper;
 
     @Override
@@ -82,6 +86,8 @@ public class ActivoServiceImpl implements ActivoService {
         activo.setEmpresa(empresa);   
         
         Activo activoGuardado = activoRepository.save(activo);
+
+        depreciacionService.calcularYGuardarDepreciacion(activoGuardado);
 
         return generalMapper.mapActivoResponse(activoGuardado);
     }

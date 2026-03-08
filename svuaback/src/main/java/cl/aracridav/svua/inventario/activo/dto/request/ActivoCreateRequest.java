@@ -1,6 +1,5 @@
 package cl.aracridav.svua.inventario.activo.dto.request;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import cl.aracridav.svua.shared.enums.EstadoActivo;
@@ -20,7 +19,8 @@ public class ActivoCreateRequest {
     private String numeroSerie;
 
     private LocalDate fechaAdquisicion;
-    private BigDecimal valorAdquisicion;
+    private double valorAdquisicion;
+    private double valorResidual;
     private Integer vidaUtilMeses;
 
     private EstadoActivo estadoActual;
