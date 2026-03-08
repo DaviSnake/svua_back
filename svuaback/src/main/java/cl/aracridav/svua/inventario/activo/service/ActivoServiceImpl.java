@@ -78,7 +78,8 @@ public class ActivoServiceImpl implements ActivoService {
         activo.setModelo(activoCreateRequest.getModelo());       
         activo.setNumeroSerie(activoCreateRequest.getNumeroSerie());       
         activo.setFechaAdquisicion(activoCreateRequest.getFechaAdquisicion());       
-        activo.setValorAdquisicion(activoCreateRequest.getValorAdquisicion());       
+        activo.setValorAdquisicion(activoCreateRequest.getValorAdquisicion());  
+        activo.setValorResidual(activoCreateRequest.getValorResidual());     
         activo.setVidaUtilMeses(activoCreateRequest.getVidaUtilMeses());       
         activo.setEstadoActual(EstadoActivo.OPERATIVO);       
         activo.setUbicacion(ubicacion);       

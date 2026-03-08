@@ -50,7 +50,7 @@ public class DepreciacionServiceImpl implements DepreciacionService {
 
             DepreciacionMensual dep = new DepreciacionMensual();
             dep.setActivo(activo);
-            dep.getMes();
+            dep.setMes(mes);;
             dep.setDepreciacionMensual(depreciacionMensual);
             dep.setDepreciacionAcumulada(depreciacionAcumulada);
             dep.setValorContable(valorContable);
