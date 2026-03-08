@@ -12,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import cl.aracridav.svua.multitenancy.EmpresaRequestFilter;
 import lombok.RequiredArgsConstructor;
 
 @Configuration
@@ -20,10 +21,9 @@ import lombok.RequiredArgsConstructor;
 public class SecurityConfig {
 
     private final CustomAccessDeniedHandler customAccessDeniedHandler;
-
     private final CustomAuthenticationEntryPoint customAuthenticationEntryPoint;
-
     private final JwtAuthenticationFilter jwtFilter;
+    private final EmpresaRequestFilter empresaRequestFilter;
 
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -41,7 +41,8 @@ public class SecurityConfig {
                 .authenticationEntryPoint(customAuthenticationEntryPoint)
                 .accessDeniedHandler(customAccessDeniedHandler)
             )
-            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+            .addFilterAfter(empresaRequestFilter, JwtAuthenticationFilter.class);;
 
         return http.build();
     }

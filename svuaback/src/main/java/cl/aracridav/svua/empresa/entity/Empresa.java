@@ -23,7 +23,7 @@ public class Empresa {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_empresa")
+    @Column(name = "empresa_id")
     private Long id;
 
     @Column(nullable = false, length = 150)

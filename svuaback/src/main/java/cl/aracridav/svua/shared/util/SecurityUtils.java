@@ -1,6 +1,7 @@
 package cl.aracridav.svua.shared.util;
 
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
@@ -41,6 +42,22 @@ public class SecurityUtils {
         UsuarioPrincipal principal = (UsuarioPrincipal) auth.getPrincipal();
 
          return principal.getId();
+    }
+
+    public static boolean esSuperAdmin() {
+
+        Authentication auth = SecurityContextHolder
+                .getContext()
+                .getAuthentication();
+
+        if (auth == null || !auth.isAuthenticated()) {
+            return false;
+        }
+
+        return auth.getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(role -> role.equals("ROLE_SUPER_ADMIN"));
     }
 
 }

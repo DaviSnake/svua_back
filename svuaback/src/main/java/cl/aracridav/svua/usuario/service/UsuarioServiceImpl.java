@@ -1,5 +1,7 @@
 package cl.aracridav.svua.usuario.service;
 
+import java.util.List;
+
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -201,6 +203,14 @@ public class UsuarioServiceImpl implements UsuarioService {
                 passwordEncoder.encode(request.getNewPassword()));
 
         usuarioRepository.save(usuario);
+    }
+
+    public List<UsuarioResponse> listarUsuarios() {
+
+        return usuarioRepository.findAll()
+                .stream()
+                .map(generalMapper::mapUsuarioToResponse)
+                .toList();
     }
 
 }

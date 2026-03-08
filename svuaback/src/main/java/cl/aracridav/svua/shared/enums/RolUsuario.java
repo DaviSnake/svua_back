@@ -12,7 +12,7 @@ public enum RolUsuario {
             Permiso.PROVEEDOR_CREATE, Permiso.PROVEEDOR_DELETE, Permiso.PROVEEDOR_UPDATE, Permiso.PROVEEDOR_VIEW,
             Permiso.UBICACION_CREATE, Permiso.UBICACION_UPDATE, Permiso.UBICACION_DELETE,
             Permiso.TIPO_ACTIVO_CREATE, Permiso.TIPO_ACTIVO_UPDATE, Permiso.TIPO_ACTIVO_DELETE,
-            Permiso.USUARIO_CREATE, Permiso.USUARIO_UPDATE,
+            Permiso.USUARIO_CREATE, Permiso.USUARIO_UPDATE, Permiso.USUARIO_VIEW,
             Permiso.BODEGA_CREATE, Permiso.BODEGA_VIEW,
             Permiso.REPUESTO_CREATE, Permiso.REPUESTO_VIEW,
             Permiso.ORDEN_MANT_CREATE, Permiso.ORDEN_MANT_VIEW

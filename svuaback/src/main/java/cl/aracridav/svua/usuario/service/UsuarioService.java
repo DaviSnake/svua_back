@@ -1,5 +1,7 @@
 package cl.aracridav.svua.usuario.service;
 
+import java.util.List;
+
 import cl.aracridav.svua.auth.dto.request.ChangePasswordRequest;
 import cl.aracridav.svua.usuario.dto.request.RegisterRequest;
 import cl.aracridav.svua.usuario.dto.request.UpdateUsuarioRequest;
@@ -14,5 +16,7 @@ public interface UsuarioService {
     public void eliminarUsuario(Long empresaId, Long usuarioId);
 
     public void cambiarPassword(Long empresaId, Long usuarioId, ChangePasswordRequest request);
+
+    public List<UsuarioResponse> listarUsuarios();
 
 }

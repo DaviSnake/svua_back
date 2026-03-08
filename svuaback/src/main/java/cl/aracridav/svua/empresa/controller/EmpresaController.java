@@ -89,6 +89,7 @@ public class EmpresaController {
                 .body(response);
     }
 
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     @PostMapping("/onboardinglogueado")
     public ResponseEntity<AuthResponse> onboarding(
             @RequestBody CreateEmpresaWithAdminRequest request, HttpServletRequest httpRequest) {
