@@ -66,9 +66,16 @@ public enum Permiso {
     PROVEEDOR_DELETE,
     PROVEEDOR_VIEW,
 
+    // Depreciacion
+    DEPRECIACION_CREATE,
+    DEPRECIACION_VIEW,
+
     // Usuario
     USUARIO_CREATE,
     USUARIO_UPDATE,
     USUARIO_DELETE,
-    USUARIO_VIEW
+    USUARIO_VIEW,
+
+    // Historial
+    HISTORIAL_VIEW,
 }

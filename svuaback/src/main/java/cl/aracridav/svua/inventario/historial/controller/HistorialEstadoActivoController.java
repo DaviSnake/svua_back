@@ -3,6 +3,7 @@ package cl.aracridav.svua.inventario.historial.controller;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,6 +24,10 @@ public class HistorialEstadoActivoController {
     private final HistorialEstadoActivoService service;
     private final ActivoRepository activoRepository;
 
+    @PreAuthorize(
+        "hasRole('SUPER_ADMIN') or " +
+        "(hasAuthority('HISTORIAL_VIEW')) "
+    )
     @GetMapping("/{activoId}")
     public ResponseEntity<List<HistorialEstadoActivoResponse>> obtenerHistorial(
             @PathVariable Long activoId

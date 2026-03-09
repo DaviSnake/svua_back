@@ -2,6 +2,7 @@ package cl.aracridav.svua.inventario.movimientoinventario.controller;
 
 import java.util.List;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,13 +21,21 @@ public class MovimientoInventarioController {
 
     private final MovimientoInventarioService service;
 
-     @PostMapping
+    @PreAuthorize(
+        "hasRole('SUPER_ADMIN') or " +
+        "(hasAuthority('MOVIMIENTO_CREATE')) "
+    )
+    @PostMapping
     public MovimientoInventarioResponse crear(
             @RequestBody MovimientoInventarioRequest request
     ) {
         return service.crear(request);
     }
 
+    @PreAuthorize(
+        "hasRole('SUPER_ADMIN') or " +
+        "(hasAuthority('MOVIMIENTO_VIEW')) "
+    )
     @GetMapping
     public List<MovimientoInventarioResponse> listar() {
         return service.listar();

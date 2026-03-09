@@ -13,9 +13,14 @@ public enum RolUsuario {
             Permiso.UBICACION_CREATE, Permiso.UBICACION_UPDATE, Permiso.UBICACION_DELETE,
             Permiso.TIPO_ACTIVO_CREATE, Permiso.TIPO_ACTIVO_UPDATE, Permiso.TIPO_ACTIVO_DELETE,
             Permiso.USUARIO_CREATE, Permiso.USUARIO_UPDATE, Permiso.USUARIO_VIEW,
-            Permiso.BODEGA_CREATE, Permiso.BODEGA_VIEW,
-            Permiso.REPUESTO_CREATE, Permiso.REPUESTO_VIEW,
-            Permiso.ORDEN_MANT_CREATE, Permiso.ORDEN_MANT_VIEW
+            Permiso.BODEGA_CREATE, Permiso.BODEGA_UPDATE, Permiso.BODEGA_DELETE, Permiso.BODEGA_VIEW,
+            Permiso.ORDEN_MANT_CREATE, Permiso.ORDEN_MANT_UPDATE, Permiso.ORDEN_MANT_CLOSE, Permiso.ORDEN_MANT_VIEW,
+            Permiso.ORDEN_REPUESTO_CREATE, Permiso.ORDEN_REPUESTO_UPDATE, Permiso.ORDEN_REPUESTO_VIEW,
+            Permiso.REPUESTO_CREATE, Permiso.REPUESTO_UPDATE, Permiso.REPUESTO_DELETE, Permiso.REPUESTO_VIEW,
+            Permiso.PLAN_CREATE, Permiso.PLAN_UPDATE, Permiso.PLAN_DELETE, Permiso.PLAN_VIEW,
+            Permiso.MOVIMIENTO_CREATE, Permiso.MOVIMIENTO_VIEW,
+            Permiso.DEPRECIACION_CREATE, Permiso.DEPRECIACION_VIEW,
+            Permiso.HISTORIAL_VIEW
     )),
 
     JEFE_MANTENIMIENTO(Set.of(

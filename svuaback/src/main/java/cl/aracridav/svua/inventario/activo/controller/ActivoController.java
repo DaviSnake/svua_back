@@ -2,6 +2,7 @@ package cl.aracridav.svua.inventario.activo.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,6 +21,10 @@ public class ActivoController {
 
     private final ActivoService activoService;
 
+    @PreAuthorize(
+        "hasRole('SUPER_ADMIN') or " +
+        "(hasAuthority('ACTIVO_CREATE')) "
+    )
     @PostMapping
     public ResponseEntity<ActivoResponse> registrarActivo(
             @RequestBody ActivoCreateRequest request) {
