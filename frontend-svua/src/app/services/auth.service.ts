@@ -1,0 +1,97 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Inject, Injectable } from '@angular/core';
+import { LoginRequest } from '../auth/models/login-request';
+import { LoginResponse } from '../auth/models/login-response';
+import { jwtDecode } from 'jwt-decode';
+import { BehaviorSubject } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AuthService {
+
+  private API = "http://localhost:8080/api/v1/svua/auth";
+  private http = inject(HttpClient);
+  private refreshTimeout: any;
+
+  private userSubject = new BehaviorSubject<any>(null);
+  user$ = this.userSubject.asObservable();
+
+  getTokenExpiration(token: string): number {
+    const decoded: any = jwtDecode(token);
+    return decoded.exp * 1000; // a milisegundos
+  }
+
+  startRefreshTimer() {
+    const token = localStorage.getItem('token');
+
+    if (!token) return;
+
+    const expires = this.getTokenExpiration(token);
+    const timeout = expires - Date.now() - (2 * 60 * 1000); // 2 min antes
+
+    this.refreshTimeout = setTimeout(() => {
+      this.getRefreshToken();
+    }, timeout);
+  }
+
+  setUserFromToken() {
+    const token = localStorage.getItem('token');
+
+    if (token) {
+      const user = jwtDecode(token);
+      this.userSubject.next(user);
+    }
+  }
+
+  login(data: LoginRequest) {
+    return this.http.post<LoginResponse>(`${this.API}/login`, data);
+  }
+
+  guardarToken(token: string) {
+    localStorage.setItem('token', token);
+  }
+
+  guardarRefreshToken(refreshToken: string) {
+    localStorage.setItem('refreshToken', refreshToken);
+  }
+
+  getToken() {
+    return localStorage.getItem('token');
+  }
+
+  getRefreshToken() {
+    const refreshToken = localStorage.getItem('refreshToken');
+
+    this.http.post<any>(`${this.API}/refresh`, {
+      refreshToken
+    }).subscribe({
+      next: (res) => {
+        localStorage.setItem('token', res.accessToken);
+        localStorage.setItem('refreshToken', res.refreshToken);
+
+        // 🔁 reiniciar timer
+        this.startRefreshTimer();
+      },
+      error: () => {
+        this.logout();
+      }
+    });
+  }
+
+  logout() {
+    return this.http.post(`${this.API}/logout`, null);
+  }
+
+  isLogged(): boolean {
+    return !!this.getToken();
+  }
+
+  getUser() {
+    const token = localStorage.getItem('token');
+
+    if (!token) return null;
+
+    return jwtDecode<any>(token);
+  }
+}

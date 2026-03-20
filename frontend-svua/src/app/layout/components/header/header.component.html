@@ -1,0 +1,9 @@
+<header class="header">
+  <h2>Mi Sistema</h2>
+  @if (usuario) {
+    <div class="user-info">
+      👤 {{ usuario.userName }}
+      <button (click)="logout()">Salir</button>
+    </div>
+  }
+</header>
