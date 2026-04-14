@@ -1,7 +1,7 @@
 package cl.aracridav.svua.inventario.bodega.controller;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -40,9 +40,9 @@ public class BodegaController {
         "(hasAuthority('BODEGA_VIEW')) "
     )
     @GetMapping
-    public ResponseEntity<List<BodegaResponse>> listar() {
+    public ResponseEntity<Page<BodegaResponse>> listar(Pageable pegable) {
 
-        return ResponseEntity.ok(service.listar());
+        return ResponseEntity.ok(service.listar(pegable));
     }
 
     @PreAuthorize(

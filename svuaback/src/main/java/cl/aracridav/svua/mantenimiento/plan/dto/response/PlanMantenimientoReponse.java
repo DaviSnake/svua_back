@@ -1,6 +1,6 @@
 package cl.aracridav.svua.mantenimiento.plan.dto.response;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import cl.aracridav.svua.mantenimiento.plan.entity.TipoMantenimiento;
 import lombok.Data;
@@ -13,8 +13,8 @@ public class PlanMantenimientoReponse {
     private Integer frecuenciaDias;
     private String descripcion;
     private Boolean estaActivo;
-    private LocalDate ultimaEjecucion;
-    private LocalDate proximaEjecucion;
+    private LocalDateTime ultimaEjecucion;
+    private LocalDateTime proximaEjecucion;
     private Long activoId;
 
 }

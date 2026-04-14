@@ -1,8 +1,7 @@
 package cl.aracridav.svua.mantenimiento.repuesto.service;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import cl.aracridav.svua.empresa.entity.Empresa;
@@ -51,17 +50,18 @@ public class RepuestoServiceImpl implements RepuestoService {
     }
 
     @Override
-    public List<RepuestoResponse> listar() {
+    public Page<RepuestoResponse> listarRepuestos(Pageable pageable) {
+
+        Page<Repuesto> repuestos = Page.empty();
 
         Long empresaId = SecurityUtils.getEmpresaId();
 
         Empresa empresa = empresaRepository.findById(empresaId)
             .orElseThrow(() -> new BusinessException("Empresa no encontrada"));
 
-        return repository.findByEmpresa(empresa)
-                .stream()
-                .map(generalMapper::mapRepuestoResponse)
-                .collect(Collectors.toList());
+        repuestos = repository.findByEmpresa(empresa, pageable);
+        
+        return repuestos.map(generalMapper::mapRepuestoResponse);
     }
 
     @Override

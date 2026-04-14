@@ -28,8 +28,8 @@ public class DepreciacionController {
         "(hasAuthority('DEPRECIACION_CREATE')) "
     )
     @PostMapping("/mensual/guardar")
-    public List<DepreciacionMensual> calcularYGuardar(@RequestBody Activo activo) {
-        return depreciacionService.calcularYGuardarDepreciacion(activo);
+    public void calcularYGuardar(@RequestBody Activo activo) {
+        depreciacionService.calcularYGuardarDepreciacionMensual(activo);
     }
 
     // Consultar depreciaciones ya calculadas de un activo

@@ -1,7 +1,7 @@
 package cl.aracridav.svua.mantenimiento.orden.dto.request;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import cl.aracridav.svua.mantenimiento.orden.entity.EstadoOrden;
 import cl.aracridav.svua.mantenimiento.plan.entity.TipoMantenimiento;
@@ -10,7 +10,8 @@ import lombok.Data;
 @Data
 public class OrdenMantenimientoRequest {
 
-    private LocalDate fechaProgramada;
+    private String titulo;
+    private LocalDateTime fechaProgramada;
     private TipoMantenimiento tipoMantenimiento;
     private EstadoOrden estado;
     private BigDecimal costo;

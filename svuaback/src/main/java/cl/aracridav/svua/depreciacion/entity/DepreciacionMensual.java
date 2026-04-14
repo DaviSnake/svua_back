@@ -1,5 +1,7 @@
 package cl.aracridav.svua.depreciacion.entity;
 
+import java.math.BigDecimal;
+
 import cl.aracridav.svua.inventario.activo.entity.Activo;
 import cl.aracridav.svua.shared.entity.BaseEntity;
 import jakarta.persistence.Column;
@@ -34,12 +36,12 @@ public class DepreciacionMensual extends BaseEntity {
     private int mes;
 
     @Column(nullable = false)
-    private double depreciacionMensual;
+    private BigDecimal depreciacionMensual;
 
     @Column(nullable = false)
-    private double depreciacionAcumulada;
+    private BigDecimal depreciacionAcumulada;
 
     @Column(nullable = false)
-    private double valorContable;
+    private BigDecimal valorContable;
 
 }

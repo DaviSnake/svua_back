@@ -6,7 +6,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -43,6 +45,17 @@ public class OrdenMantenimientoController {
     @GetMapping
     public ResponseEntity<List<OrdenMantenimientoResponse>> listar() {
         return ResponseEntity.ok(service.listarOrdenesEmpresa());
+    }
+
+    @PreAuthorize(
+        "hasRole('SUPER_ADMIN') or " +
+        "(hasAuthority('ORDEN_MANT_UPDATE')) "
+    )
+    @PutMapping("/{ordenId}")
+    public ResponseEntity<OrdenMantenimientoResponse> actualizarOrden(
+        @PathVariable Long ordenId,
+        @RequestBody OrdenMantenimientoRequest request) {
+        return ResponseEntity.ok(service.actualizarOrden(ordenId, request));
     }
 
 }

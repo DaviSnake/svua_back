@@ -1,5 +1,6 @@
 package cl.aracridav.svua.inventario.activo.repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -8,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import cl.aracridav.svua.inventario.activo.entity.Activo;
+import cl.aracridav.svua.shared.enums.EstadoActivo;
 
 @Repository
 public interface ActivoRepository extends JpaRepository<Activo, Long> {
@@ -32,4 +34,14 @@ public interface ActivoRepository extends JpaRepository<Activo, Long> {
     """)
     List<Activo> findByUbicacion(@Param("idUbicacion") Long idUbicacion);
 
+    Long countByEmpresaId(Long empresaId);
+
+    Long countByEmpresaIdAndEstadoActual(Long empresaId, EstadoActivo estado);
+
+    @Query("""
+        SELECT COALESCE(SUM(a.valorAdquisicion),0)
+        FROM Activo a
+        WHERE a.empresa.id = :empresaId
+    """)
+    BigDecimal sumValorByEmpresa(@Param("empresaId") Long empresaId);
 }

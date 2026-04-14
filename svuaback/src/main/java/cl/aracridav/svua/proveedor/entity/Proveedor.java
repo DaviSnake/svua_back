@@ -36,4 +36,7 @@ public class Proveedor extends BaseEntity {
 
     @Column(length = 150)
     private String email;
+
+    @Column(nullable = false)
+    private Boolean activo;
 }

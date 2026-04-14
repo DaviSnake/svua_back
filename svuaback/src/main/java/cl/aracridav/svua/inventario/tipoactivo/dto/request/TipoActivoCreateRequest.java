@@ -7,4 +7,5 @@ public class TipoActivoCreateRequest {
     private String nombre;
     private String descripcion;
     private Integer vidaUtilReferencialMeses;
+    private Boolean activo;
 }

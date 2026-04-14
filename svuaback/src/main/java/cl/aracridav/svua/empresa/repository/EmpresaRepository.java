@@ -16,4 +16,6 @@ public interface EmpresaRepository extends JpaRepository<Empresa, Long> {
 
     boolean existsByNombre(String nombre);
 
+    Optional<Empresa> findById(Long Id);
+
 }

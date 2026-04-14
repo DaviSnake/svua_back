@@ -68,4 +68,23 @@ public interface OrdenMantenimientoRepository extends JpaRepository<OrdenManteni
 
     List<OrdenMantenimiento> findByEmpresaId(Long empresaId);
 
+    Long countByEmpresaIdAndEstadoIn(Long empresaId, List<EstadoOrden> estados);
+
+    @Query("""
+        SELECT COUNT(o)
+        FROM OrdenMantenimiento o
+        WHERE o.empresa.id = :empresaId
+        AND o.fechaProgramada < CURRENT_DATE
+        AND o.estado <> 'FINALIZADA'
+    """)
+    Long countMantenimientosVencidos(Long empresaId);
+
+    @Query("""
+        SELECT o.estado, COUNT(o)
+        FROM OrdenMantenimiento o
+        WHERE o.empresa.id = :empresaId
+        GROUP BY o.estado
+    """)
+    List<Object[]> countOrdenesPorEstado(Long empresaId);
+
 }

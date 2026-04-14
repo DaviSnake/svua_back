@@ -2,6 +2,7 @@ package cl.aracridav.svua.mantenimiento.plan.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -38,8 +39,13 @@ public class PlanMantenimientoServiceImpl implements PlanMantenimientoService {
     @Override
     public PlanMantenimientoReponse crear(PlanMantenimientoCreateRequest request) {
 
+        Long empresaId = SecurityUtils.getEmpresaId();
+
         Activo activo = activoRepository.findById(request.getActivoId())
                 .orElseThrow(() -> new BusinessException("Activo no encontrado"));
+
+        Empresa empresa = empresaRepository.findById(empresaId)
+            .orElseThrow(() -> new BusinessException("Empresa no encontrada"));
 
         PlanMantenimiento plan = new PlanMantenimiento();
         plan.setTipoMantenimiento(request.getTipoMantenimiento());
@@ -47,7 +53,8 @@ public class PlanMantenimientoServiceImpl implements PlanMantenimientoService {
         plan.setDescripcion(request.getDescripcion());
         plan.setEstaActivo(true);
         plan.setUltimaEjecucion(null);
-        plan.setProximaEjecucion(LocalDate.now().plusDays(request.getFrecuenciaDias()));
+        plan.setProximaEjecucion(LocalDateTime.now().plusDays(request.getFrecuenciaDias()));
+        plan.setEmpresa(empresa);
         plan.setActivo(activo);
 
         PlanMantenimiento planGuardado = repository.save(plan);
@@ -138,7 +145,7 @@ public class PlanMantenimientoServiceImpl implements PlanMantenimientoService {
             // 🛠 Crear orden preventiva automática
             OrdenMantenimiento orden = new OrdenMantenimiento();
             orden.setActivo(activo);
-            orden.setFechaProgramada(LocalDate.now());
+            orden.setFechaProgramada(LocalDateTime.now());
             orden.setTipoMantenimiento(plan.getTipoMantenimiento());
             orden.setEstado(EstadoOrden.PENDIENTE);
             orden.setCosto(BigDecimal.ZERO);
@@ -146,8 +153,8 @@ public class PlanMantenimientoServiceImpl implements PlanMantenimientoService {
             ordenRepository.save(orden);
 
             // 📅 Actualizar fechas del plan
-            plan.setUltimaEjecucion(LocalDate.now());
-            plan.setProximaEjecucion(LocalDate.now().plusDays(plan.getFrecuenciaDias()));
+            plan.setUltimaEjecucion(LocalDateTime.now());
+            plan.setProximaEjecucion(LocalDateTime.now().plusDays(plan.getFrecuenciaDias()));
 
             PlanMantenimiento planAGuardar = new PlanMantenimiento();
             planAGuardar.setTipoMantenimiento(plan.getTipoMantenimiento());
@@ -155,7 +162,7 @@ public class PlanMantenimientoServiceImpl implements PlanMantenimientoService {
             planAGuardar.setDescripcion(plan.getDescripcion());
             planAGuardar.setEstaActivo(plan.getEstaActivo());
             planAGuardar.setUltimaEjecucion(plan.getProximaEjecucion());
-            planAGuardar.setProximaEjecucion(LocalDate.now().plusDays(plan.getFrecuenciaDias()));
+            planAGuardar.setProximaEjecucion(LocalDateTime.now().plusDays(plan.getFrecuenciaDias()));
             planAGuardar.setActivo(activo);
 
             repository.save(planAGuardar);

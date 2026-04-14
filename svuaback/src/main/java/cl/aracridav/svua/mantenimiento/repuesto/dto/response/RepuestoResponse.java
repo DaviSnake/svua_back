@@ -2,9 +2,11 @@ package cl.aracridav.svua.mantenimiento.repuesto.dto.response;
 
 import java.math.BigDecimal;
 
-import lombok.Data;
+import cl.aracridav.svua.shared.dto.response.EmpresaDTO;
+import lombok.*;
 
 @Data
+@Builder
 public class RepuestoResponse {
 
     private Long id;
@@ -13,6 +15,7 @@ public class RepuestoResponse {
     private String descripcion;
     private BigDecimal costoUnitario;
     private Integer stockMinimo;
+    private EmpresaDTO empresa;
     private Boolean activo;
 
 }

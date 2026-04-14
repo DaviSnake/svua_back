@@ -25,4 +25,7 @@ public class TipoActivo extends BaseEntity {
 
     @Column(name = "vida_util_referencial_meses", nullable = false)
     private Integer vidaUtilReferencialMeses;
+
+    @Column(nullable = false)
+    private Boolean activo;
 }

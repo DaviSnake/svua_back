@@ -2,6 +2,8 @@ package cl.aracridav.svua.inventario.activo.service;
 
 import java.time.LocalDate;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import cl.aracridav.svua.depreciacion.service.DepreciacionService;
@@ -88,9 +90,19 @@ public class ActivoServiceImpl implements ActivoService {
         
         Activo activoGuardado = activoRepository.save(activo);
 
-        depreciacionService.calcularYGuardarDepreciacion(activoGuardado);
+        depreciacionService.guardarDepreciacion(activoGuardado);
+
+        depreciacionService.calcularYGuardarDepreciacionMensual(activoGuardado);
 
         return generalMapper.mapActivoResponse(activoGuardado);
+    }
+    
+    @Override
+    public Page<ActivoResponse> mostrarActivos(Pageable pageable) {  
+        
+        Page<Activo> activos = activoRepository.findAll(pageable);
+
+        return activos.map(generalMapper::mapActivoResponse);
     }
 
     @Override

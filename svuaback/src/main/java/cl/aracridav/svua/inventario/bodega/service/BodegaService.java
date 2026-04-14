@@ -1,6 +1,7 @@
 package cl.aracridav.svua.inventario.bodega.service;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import cl.aracridav.svua.inventario.bodega.dto.request.BodegaRequest;
 import cl.aracridav.svua.inventario.bodega.dto.response.BodegaResponse;
@@ -9,7 +10,7 @@ public interface BodegaService {
 
     BodegaResponse crear(BodegaRequest request);
 
-    List<BodegaResponse> listar();
+    Page<BodegaResponse> listar(Pageable pegable);
 
     BodegaResponse obtener(Long id);
 

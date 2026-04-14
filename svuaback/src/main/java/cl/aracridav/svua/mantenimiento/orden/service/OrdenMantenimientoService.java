@@ -26,4 +26,6 @@ public interface OrdenMantenimientoService {
     public OrdenMantenimiento ejecutarOrden(Long idOrden);
 
     public List<OrdenMantenimientoResponse> listarOrdenesEmpresa();
+    
+    public OrdenMantenimientoResponse actualizarOrden(Long ordenId, OrdenMantenimientoRequest request);
 }

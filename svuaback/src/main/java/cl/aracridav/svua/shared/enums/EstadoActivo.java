@@ -4,5 +4,6 @@ public enum EstadoActivo {
     OPERATIVO,
     MANTENCION,
     OBSOLETO,
-    BAJA
+    BAJA,
+    FUERA_SERVICIO
 }

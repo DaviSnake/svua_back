@@ -1,6 +1,7 @@
 package cl.aracridav.svua.mantenimiento.repuesto.service;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import cl.aracridav.svua.mantenimiento.repuesto.dto.request.RepuestoRequest;
 import cl.aracridav.svua.mantenimiento.repuesto.dto.response.RepuestoResponse;
@@ -9,7 +10,7 @@ public interface RepuestoService {
 
     RepuestoResponse crear(RepuestoRequest request);
 
-    List<RepuestoResponse> listar();
+    public Page<RepuestoResponse> listarRepuestos(Pageable pageable);
 
     RepuestoResponse obtener(Long id);
 

@@ -1,7 +1,7 @@
 package cl.aracridav.svua.mantenimiento.orden.entity;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import cl.aracridav.svua.inventario.activo.entity.Activo;
@@ -27,10 +27,10 @@ public class OrdenMantenimiento extends BaseEntity {
     private Long id;
 
     @Column(name = "fecha_programada", nullable = false)
-    private LocalDate fechaProgramada;
+    private LocalDateTime fechaProgramada;
 
     @Column(name = "fecha_ejecucion")
-    private LocalDate fechaEjecucion;
+    private LocalDateTime fechaEjecucion;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo_mantenimiento", nullable = false)
@@ -42,6 +42,9 @@ public class OrdenMantenimiento extends BaseEntity {
 
     @Column(precision = 15, scale = 2)
     private BigDecimal costo;
+
+    @Column(length = 255)
+    private String titulo;
 
     @Column(length = 255)
     private String observaciones;

@@ -2,6 +2,10 @@ package cl.aracridav.svua.usuario.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -14,6 +18,7 @@ import cl.aracridav.svua.empresa.repository.EmpresaRepository;
 import cl.aracridav.svua.shared.enums.RolUsuario;
 import cl.aracridav.svua.shared.exception.BusinessException;
 import cl.aracridav.svua.shared.mappers.GeneralMapper;
+import cl.aracridav.svua.shared.util.SecurityUtils;
 import cl.aracridav.svua.usuario.dto.request.RegisterRequest;
 import cl.aracridav.svua.usuario.dto.request.UpdateUsuarioRequest;
 import cl.aracridav.svua.usuario.dto.response.UsuarioResponse;
@@ -34,7 +39,13 @@ public class UsuarioServiceImpl implements UsuarioService {
     private final SecurityService securityService;
 
     @Override
-    public UsuarioResponse registrarUsuario(RegisterRequest request, Long empresaId) {
+    public UsuarioResponse registrarUsuario(RegisterRequest request) {     
+        
+        Long empresaId = SecurityUtils.getEmpresaId();
+
+        if (request.getEmpresaId() != null){
+            empresaId = request.getEmpresaId();
+        }
 
         if (usuarioRepository.existsByEmail(request.getEmail())) {
             throw new BusinessException("El email ya está registrado");
@@ -64,16 +75,22 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     @Override
     public UsuarioResponse actualizarUsuario(
-        Long empresaId,
         Long usuarioId,
         UpdateUsuarioRequest request) {
 
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+        Long empresaId = SecurityUtils.getEmpresaId();
+
         Usuario usuario = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() ->
-                        new BusinessException("Usuario no encontrado"));
+            .orElseThrow(() ->
+                    new BusinessException("Usuario no encontrado"));
+        
+        boolean esSuperAdmin = auth.getAuthorities().stream()
+            .anyMatch(a -> a.getAuthority().equals("ROLE_SUPER_ADMIN"));
 
         // 🔐 Validar empresa
-        if (!usuario.getEmpresa().getId().equals(empresaId)) {
+        if (!usuario.getEmpresa().getId().equals(empresaId) && !esSuperAdmin) {
             throw new BusinessException("No pertenece a esta empresa");
         }
 
@@ -119,14 +136,21 @@ public class UsuarioServiceImpl implements UsuarioService {
     }
 
     @Override
-    public void eliminarUsuario(Long empresaId, Long usuarioId) {
+    public void eliminarUsuario(Long usuarioId) {
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+        Long empresaId = SecurityUtils.getEmpresaId();
 
         Usuario usuario = usuarioRepository.findById(usuarioId)
             .orElseThrow(() ->
                     new BusinessException("Usuario no encontrado"));
 
+        boolean esSuperAdmin = auth.getAuthorities().stream()
+            .anyMatch(a -> a.getAuthority().equals("ROLE_SUPER_ADMIN"));
+
         // 🔐 Validar que pertenece a la empresa
-        if (!usuario.getEmpresa().getId().equals(empresaId)) {
+        if (!usuario.getEmpresa().getId().equals(empresaId) && !esSuperAdmin) {
             throw new BusinessException("No pertenece a esta empresa");
         }
 
@@ -153,9 +177,10 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     @Override
     public void cambiarPassword(
-        Long empresaId,
         Long usuarioId,
         ChangePasswordRequest request) {
+
+        Long empresaId = SecurityUtils.getEmpresaId();
 
         UsuarioPrincipal principal =
                 (UsuarioPrincipal) SecurityContextHolder
@@ -205,12 +230,34 @@ public class UsuarioServiceImpl implements UsuarioService {
         usuarioRepository.save(usuario);
     }
 
-    public List<UsuarioResponse> listarUsuarios() {
+    public Page<UsuarioResponse> listarUsuarios(Pageable pageable) {
 
-        return usuarioRepository.findAll()
-                .stream()
-                .map(generalMapper::mapUsuarioToResponse)
-                .toList();
+        Page<Usuario> usuarios;
+
+        Long empresaId = SecurityUtils.getEmpresaId();
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String username = auth.getName();
+
+        boolean esSuperAdmin = auth.getAuthorities().stream()
+            .anyMatch(a -> a.getAuthority().equals("ROLE_SUPER_ADMIN"));
+        
+        boolean esAdminEmpresa = auth.getAuthorities().stream()
+            .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN_EMPRESA"));
+
+        if (esSuperAdmin) {
+            usuarios = usuarioRepository.findAll(pageable);
+
+        } else if (esAdminEmpresa) {
+            usuarios = usuarioRepository.findByEmpresaId(empresaId, pageable);
+
+        } else {
+            Usuario usuario = usuarioRepository.findByEmail(username)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+            
+            usuarios = new PageImpl<>(List.of(usuario));
+        }
+
+        return usuarios.map(generalMapper::mapUsuarioToResponse);
     }
-
 }

@@ -1,7 +1,9 @@
 package cl.aracridav.svua.mantenimiento.repuesto.controller;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,7 +24,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class RepuestoController {
 
-    private final RepuestoService service;
+    private final RepuestoService repuestoService;
 
     @PreAuthorize(
         "hasRole('SUPER_ADMIN') or " +
@@ -30,7 +32,7 @@ public class RepuestoController {
     )
     @PostMapping
     public RepuestoResponse crear(@RequestBody RepuestoRequest request) {
-        return service.crear(request);
+        return repuestoService.crear(request);
     }
 
     @PreAuthorize(
@@ -38,8 +40,13 @@ public class RepuestoController {
         "(hasAuthority('REPUESTO_VIEW')) "
     )
     @GetMapping
-    public List<RepuestoResponse> listar() {
-        return service.listar();
+    public ResponseEntity<Page<RepuestoResponse>> listarRepuestos(Pageable pegable) {
+
+        Page<RepuestoResponse> response = repuestoService.listarRepuestos(pegable);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
     }
 
     @PreAuthorize(
@@ -48,7 +55,7 @@ public class RepuestoController {
     )
     @GetMapping("/{id}")
     public RepuestoResponse obtener(@PathVariable Long id) {
-        return service.obtener(id);
+        return repuestoService.obtener(id);
     }
 
     @PreAuthorize(
@@ -60,7 +67,7 @@ public class RepuestoController {
             @PathVariable Long id,
             @RequestBody RepuestoRequest request) {
 
-        return service.actualizar(id, request);
+        return repuestoService.actualizar(id, request);
     }
 
     @PreAuthorize(
@@ -69,7 +76,7 @@ public class RepuestoController {
     )
     @DeleteMapping("/{id}")
     public void eliminar(@PathVariable Long id) {
-        service.eliminar(id);
+        repuestoService.eliminar(id);
     }
 
 }

@@ -25,4 +25,7 @@ public class Ubicacion extends BaseEntity {
 
     @Column(length = 255)
     private String direccion;
+
+    @Column(nullable = false)
+    private Boolean activo;
 }

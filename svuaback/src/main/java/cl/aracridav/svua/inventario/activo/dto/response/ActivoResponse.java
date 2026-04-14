@@ -1,5 +1,6 @@
 package cl.aracridav.svua.inventario.activo.dto.response;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -37,7 +38,8 @@ public class ActivoResponse {
     private String modelo;
     private String numeroSerie;    
     private LocalDate fechaAdquisicion;
-    private double valorAdquisicion;
+    private BigDecimal valorAdquisicion;
+    private BigDecimal valorResidual;
     private Integer vidaUtilMeses;
     private EstadoActivo estadoActual;
     

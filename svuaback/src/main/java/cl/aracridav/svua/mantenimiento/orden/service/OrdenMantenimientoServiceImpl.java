@@ -2,6 +2,7 @@ package cl.aracridav.svua.mantenimiento.orden.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -54,7 +55,7 @@ public class OrdenMantenimientoServiceImpl implements OrdenMantenimientoService 
         }
 
         orden.setEstado(EstadoOrden.EN_EJECUCION);
-        orden.setFechaEjecucion(LocalDate.now());
+        orden.setFechaEjecucion(LocalDateTime.now());
 
         return orden;
     }
@@ -90,9 +91,10 @@ public class OrdenMantenimientoServiceImpl implements OrdenMantenimientoService 
 
         OrdenMantenimiento orden = new OrdenMantenimiento();
 
+        orden.setTitulo(request.getTitulo());
         orden.setFechaProgramada(request.getFechaProgramada());
         orden.setTipoMantenimiento(request.getTipoMantenimiento());
-        orden.setEstado(request.getEstado());
+        orden.setEstado(EstadoOrden.PROGRAMADA);
         orden.setCosto(request.getCosto());
         orden.setObservaciones(request.getObservaciones());
 
@@ -163,7 +165,7 @@ public class OrdenMantenimientoServiceImpl implements OrdenMantenimientoService 
         }
 
         orden.setEstado(EstadoOrden.COMPLETADA);
-        orden.setFechaEjecucion(LocalDate.now());
+        orden.setFechaEjecucion(LocalDateTime.now());
         orden.setCosto(costo);
         orden.setObservaciones(observacionesFinales);
 
@@ -218,5 +220,26 @@ public class OrdenMantenimientoServiceImpl implements OrdenMantenimientoService 
                 .map(generalMapper::mapOrdenMantenimientoResponse)
                 .collect(Collectors.toList());
     }
+
+    /*
+     * =========================================
+     * ACTUALIZAR ORDEN MANUAL
+     * =========================================
+     */
+    public OrdenMantenimientoResponse actualizarOrden(Long ordenId, OrdenMantenimientoRequest request) {
+
+        OrdenMantenimiento orden = ordenRepository.findById(ordenId)
+                .orElseThrow(() -> new BusinessException("Orden no existe"));
+
+
+        orden.setTitulo(request.getTitulo());
+        orden.setFechaProgramada(request.getFechaProgramada());
+        
+
+        OrdenMantenimiento ordenMantenimientoGuardada = ordenRepository.save(orden);
+
+        return generalMapper.mapOrdenMantenimientoResponse(ordenMantenimientoGuardada);
+    }
+
 
 }

@@ -1,5 +1,6 @@
 package cl.aracridav.svua.inventario.activo.entity;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -54,10 +55,10 @@ public class Activo extends BaseEntity {
     private LocalDate fechaAdquisicion;
 
     @Column(name = "valor_adquisicion", nullable = false)
-    private double valorAdquisicion;
+    private BigDecimal valorAdquisicion;
 
-     @Column(name = "valor_residual", nullable = false)
-    private double valorResidual;
+    @Column(name = "valor_residual", nullable = false)
+    private BigDecimal valorResidual;
 
     @Column(name = "vida_util_meses", nullable = false)
     private Integer vidaUtilMeses;

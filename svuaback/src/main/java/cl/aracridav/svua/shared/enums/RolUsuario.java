@@ -10,9 +10,9 @@ public enum RolUsuario {
             Permiso.EMPRESA_VIEW,
             Permiso.ACTIVO_CREATE, Permiso.ACTIVO_UPDATE, Permiso.ACTIVO_VIEW,
             Permiso.PROVEEDOR_CREATE, Permiso.PROVEEDOR_DELETE, Permiso.PROVEEDOR_UPDATE, Permiso.PROVEEDOR_VIEW,
-            Permiso.UBICACION_CREATE, Permiso.UBICACION_UPDATE, Permiso.UBICACION_DELETE,
-            Permiso.TIPO_ACTIVO_CREATE, Permiso.TIPO_ACTIVO_UPDATE, Permiso.TIPO_ACTIVO_DELETE,
-            Permiso.USUARIO_CREATE, Permiso.USUARIO_UPDATE, Permiso.USUARIO_VIEW,
+            Permiso.UBICACION_CREATE, Permiso.UBICACION_UPDATE, Permiso.UBICACION_DELETE, Permiso.UBICACION_VIEW,
+            Permiso.TIPO_ACTIVO_CREATE, Permiso.TIPO_ACTIVO_UPDATE, Permiso.TIPO_ACTIVO_DELETE, Permiso.TIPO_ACTIVO_VIEW,
+            Permiso.USUARIO_CREATE, Permiso.USUARIO_UPDATE, Permiso.USUARIO_DELETE, Permiso.USUARIO_VIEW,
             Permiso.BODEGA_CREATE, Permiso.BODEGA_UPDATE, Permiso.BODEGA_DELETE, Permiso.BODEGA_VIEW,
             Permiso.ORDEN_MANT_CREATE, Permiso.ORDEN_MANT_UPDATE, Permiso.ORDEN_MANT_CLOSE, Permiso.ORDEN_MANT_VIEW,
             Permiso.ORDEN_REPUESTO_CREATE, Permiso.ORDEN_REPUESTO_UPDATE, Permiso.ORDEN_REPUESTO_VIEW,
@@ -46,7 +46,9 @@ public enum RolUsuario {
     )),
 
     USUARIO(Set.of(
-            Permiso.ACTIVO_VIEW
+            Permiso.ACTIVO_VIEW,
+            Permiso.USUARIO_VIEW,
+            Permiso.EMPRESA_VIEW
     ));
 
     private final Set<Permiso> permisos;

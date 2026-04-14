@@ -2,7 +2,11 @@ package cl.aracridav.svua.empresa.service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +25,7 @@ import cl.aracridav.svua.empresa.repository.EmpresaRepository;
 import cl.aracridav.svua.shared.enums.RolUsuario;
 import cl.aracridav.svua.shared.exception.BusinessException;
 import cl.aracridav.svua.shared.mappers.GeneralMapper;
+import cl.aracridav.svua.shared.util.SecurityUtils;
 import cl.aracridav.svua.usuario.entity.Usuario;
 import cl.aracridav.svua.usuario.repository.UsuarioRepository;
 import jakarta.servlet.http.HttpServletRequest;
@@ -376,4 +381,33 @@ public class EmpresaServiceImpl implements EmpresaService {
                 .build();
     }
 
+    public List<EmpresaResponse> obtenerEmpresa(){
+
+        List<Empresa> listaEmpresas = new ArrayList<>();
+
+        Long empresaId = SecurityUtils.getEmpresaId();
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+        boolean esSuperAdmin = auth.getAuthorities().stream()
+            .anyMatch(a -> a.getAuthority().equals("ROLE_SUPER_ADMIN"));
+        
+        boolean esAdminEmpresa = auth.getAuthorities().stream()
+            .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN_EMPRESA")
+                            || a.getAuthority().equals("EMPRESA_VIEW"));
+
+        if (esSuperAdmin) {
+            listaEmpresas = empresaRepository.findAll();
+        } else if (esAdminEmpresa) {
+            listaEmpresas = empresaRepository.findById(empresaId)
+            .map(List::of)
+            .orElse(List.of());
+        }
+
+        List<EmpresaResponse> response = listaEmpresas.stream()
+        .map(generalMapper::mapEmpresaToResponse)
+        .toList();
+
+        return response;
+    }
 }

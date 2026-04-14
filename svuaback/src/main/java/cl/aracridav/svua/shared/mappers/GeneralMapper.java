@@ -39,228 +39,238 @@ import lombok.*;
 @Data
 public class GeneralMapper {
 
-    public UsuarioResponse mapUsuarioToResponse(Usuario usuario) {
+  public UsuarioResponse mapUsuarioToResponse(Usuario usuario) {
 
-        return UsuarioResponse.builder()
-            .id(usuario.getId())
-            .nombre(usuario.getNombre())
-            .rol(usuario.getRol())
-            .email(usuario.getEmail())
-            .activo(usuario.getActivo())
-            .empresaId(usuario.getEmpresa().getId())
-            .empresaNombre(usuario.getEmpresa().getNombre())
-            .build();
+    return UsuarioResponse.builder()
+      .id(usuario.getId())
+      .nombre(usuario.getNombre())
+      .rol(usuario.getRol())
+      .email(usuario.getEmail())
+      .activo(usuario.getActivo())
+      .empresaId(usuario.getEmpresa().getId())
+      .empresaNombre(usuario.getEmpresa().getNombre())
+      .build();
+  }
+
+  public EmpresaResponse mapEmpresaToResponse(Empresa empresa) {
+
+    return EmpresaResponse.builder()
+      .id(empresa.getId())
+      .nombre(empresa.getNombre())
+      .rut(empresa.getRut())
+      .emailContacto(empresa.getEmailContacto())
+      .telefono(empresa.getTelefono())
+      .direccion(empresa.getDireccion())
+      .activa(empresa.getActiva())
+      .tipoPlan(empresa.getTipoPlan())
+      .fechaInicioPlan(empresa.getFechaInicioPlan())
+      .fechaFinPlan(empresa.getFechaFinPlan())
+      .maxUsuarios(empresa.getMaxUsuarios())
+      .maxActivos(empresa.getMaxActivos())
+      .fechaCreacion(empresa.getFechaCreacion())
+      .fechaActualizacion(empresa.getFechaActualizacion())
+      .build();
+  }
+
+  public TipoActivoResponse mapTipoActivoResponse (TipoActivo tipoActivo){
+      
+    return TipoActivoResponse.builder()
+      .id(tipoActivo.getId())
+      .nombre(tipoActivo.getNombre())
+      .descripcion(tipoActivo.getDescripcion())
+      .vidaUtilReferencialMeses(tipoActivo.getVidaUtilReferencialMeses())
+      .empresa(tipoActivo.getEmpresa())
+      .build();
+  }
+
+  public UbicacionResponse mapUbicacionResponse (Ubicacion ubicacion){
+      
+    return UbicacionResponse.builder()
+      .id(ubicacion.getId())
+      .nombre(ubicacion.getNombre())
+      .descripcion(ubicacion.getDescripcion())
+      .direccion(ubicacion.getDireccion())
+      .empresa(ubicacion.getEmpresa())
+      .build();
+  }
+
+  public ProveedorResponse mapProeedorResponse (Proveedor proveedor){
+      
+    return ProveedorResponse.builder()
+      .id(proveedor.getId())
+      .nombre(proveedor.getNombre())
+      .rut(proveedor.getRut())
+      .contacto(proveedor.getContacto())
+      .telefono(proveedor.getTelefono())
+      .email(proveedor.getEmail())
+      .empresa(proveedor.getEmpresa())
+      .build();
+  }
+
+  public ActivoResponse mapActivoResponse (Activo activo){
+      
+    TipoActivoDTO tipoActivoDTO = TipoActivoDTO.builder()
+      .id(activo.getTipoActivo().getId())
+      .nombre(activo.getTipoActivo().getNombre())
+      .vidaUtilReferencialMeses(activo.getTipoActivo().getVidaUtilReferencialMeses())
+      .build();
+
+    UbicacionDTO ubicacionDTO = UbicacionDTO.builder()
+      .id(activo.getUbicacion().getId())
+      .nombre(activo.getUbicacion().getNombre())
+      .build();
+    
+    ProveedorDTO proveedorDTO = ProveedorDTO.builder()
+      .id(activo.getProveedor().getId())
+      .nombre(activo.getProveedor().getNombre())
+      .contacto(activo.getProveedor().getContacto())
+      .build();
+
+    EmpresaDTO empresaDTO = EmpresaDTO.builder()
+      .id(activo.getEmpresa().getId())
+      .rut(activo.getEmpresa().getRut())
+      .nombre(activo.getEmpresa().getNombre())
+      .telefono(activo.getEmpresa().getTelefono())
+      .emailContacto(activo.getEmpresa().getEmailContacto())
+      .tipoPlan(activo.getEmpresa().getTipoPlan())
+      .build();
+
+    return ActivoResponse.builder()
+      .id(activo.getId())
+      .codigoInterno(activo.getCodigoInterno())
+      .nombre(activo.getNombre())
+      .descripcion(activo.getDescripcion())
+      .marca(activo.getMarca())
+      .modelo(activo.getModelo())
+      .numeroSerie(activo.getNumeroSerie())
+      .fechaAdquisicion(activo.getFechaAdquisicion())
+      .valorAdquisicion(activo.getValorAdquisicion())
+      .valorResidual(activo.getValorResidual())
+      .vidaUtilMeses(activo.getVidaUtilMeses())
+      .estadoActual(activo.getEstadoActual())
+      .tipoActivo(tipoActivoDTO)
+      .ubicacion(ubicacionDTO)
+      .proveedor(proveedorDTO)
+      .empresa(empresaDTO)
+      .build();
+  }
+
+  public BodegaResponse mapBodegaResponse (Bodega bodega){
+
+    EmpresaDTO empresaDTO = EmpresaDTO.builder()
+      .id(bodega.getEmpresa().getId())
+      .rut(bodega.getEmpresa().getRut())
+      .nombre(bodega.getEmpresa().getNombre())
+      .telefono(bodega.getEmpresa().getTelefono())
+      .emailContacto(bodega.getEmpresa().getEmailContacto())
+      .tipoPlan(bodega.getEmpresa().getTipoPlan())
+      .build();
+    
+    return BodegaResponse.builder()
+      .id(bodega.getId())
+      .nombre(bodega.getNombre())
+      .ubicacionFisica(bodega.getUbicacionFisica())
+      .empresa(empresaDTO)
+      .build();
+  }
+
+  public MovimientoInventarioResponse mapMovimientoInventarioResponse (MovimientoInventario mInventario){
+      
+    return MovimientoInventarioResponse.builder()
+      .id(mInventario.getId())
+      .repuestoId(mInventario.getRepuesto().getId())
+      .tipo(mInventario.getTipo().toString())
+      .cantidad(mInventario.getCantidad())
+      .fecha(mInventario.getFecha())
+      .referencia(mInventario.getReferencia())
+      .build();
+  }
+
+  public RepuestoResponse mapRepuestoResponse(Repuesto repuesto) {
+    
+    EmpresaDTO empresaDTO = EmpresaDTO.builder()
+      .id(repuesto.getEmpresa().getId())
+      .rut(repuesto.getEmpresa().getRut())
+      .nombre(repuesto.getEmpresa().getNombre())
+      .telefono(repuesto.getEmpresa().getTelefono())
+      .emailContacto(repuesto.getEmpresa().getEmailContacto())
+      .tipoPlan(repuesto.getEmpresa().getTipoPlan())
+      .build();
+
+    return RepuestoResponse.builder()
+      .id(repuesto.getId())
+      .codigo(repuesto.getCodigo())
+      .nombre(repuesto.getNombre())
+      .descripcion(repuesto.getDescripcion())
+      .costoUnitario(repuesto.getCostoUnitario())
+      .stockMinimo(repuesto.getStockMinimo())
+      .empresa(empresaDTO)
+      .build();
+
+  }
+
+  public HistorialEstadoActivoResponse mapHistorialEstadoActivoResponse(HistorialEstadoActivo hEstadoActivo) {
+
+    HistorialEstadoActivoResponse hEstadoActivoResponse = new HistorialEstadoActivoResponse();
+
+    hEstadoActivoResponse.setId(hEstadoActivo.getId());
+    hEstadoActivoResponse.setEstado(hEstadoActivo.getEstado());
+    hEstadoActivoResponse.setFecha(hEstadoActivo.getFecha());
+    hEstadoActivoResponse.setComentario(hEstadoActivo.getComentario());       
+
+    return hEstadoActivoResponse;
+  }
+
+  public OrdenMantenimientoResponse mapOrdenMantenimientoResponse(OrdenMantenimiento oMantenimiento) {
+
+    OrdenMantenimientoResponse oMantenimientoResponse = new OrdenMantenimientoResponse();
+
+    oMantenimientoResponse.setTitulo(oMantenimiento.getTitulo());
+    oMantenimientoResponse.setId(oMantenimiento.getId());
+    oMantenimientoResponse.setFechaProgramada(oMantenimiento.getFechaProgramada());
+    oMantenimientoResponse.setFechaEjecucion(oMantenimiento.getFechaEjecucion());
+    oMantenimientoResponse.setTipoMantenimiento(oMantenimiento.getTipoMantenimiento());
+    oMantenimientoResponse.setEstado(oMantenimiento.getEstado());
+    oMantenimientoResponse.setCosto(oMantenimiento.getCosto());
+    oMantenimientoResponse.setObservaciones(oMantenimiento.getObservaciones());
+    oMantenimientoResponse.setActivoId(oMantenimiento.getActivo().getId());
+    oMantenimientoResponse.setUsuarioId(oMantenimiento.getUsuario().getId());
+          
+
+    return oMantenimientoResponse;
+  }
+
+  public OrdenRepuestoResponse mapOrdenRepuestoResponse(OrdenRepuesto oRepuesto) {
+
+    OrdenRepuestoResponse ordenRepuestoResponse = new OrdenRepuestoResponse();
+
+    ordenRepuestoResponse.setId(oRepuesto.getId());
+    ordenRepuestoResponse.setOrdenId(oRepuesto.getOrden().getId());
+    ordenRepuestoResponse.setRepuestoId(oRepuesto.getRepuesto().getId());
+    ordenRepuestoResponse.setCantidad(oRepuesto.getCantidad());
+    ordenRepuestoResponse.setCostoUnitario(oRepuesto.getCostoUnitario());
+    ordenRepuestoResponse.setCostoTotal(oRepuesto.getCostoTotal());             
+
+    return ordenRepuestoResponse;
+  }
+
+  public PlanMantenimientoReponse mapPlanMantenimientotoResponse(PlanMantenimiento entity) {
+
+    PlanMantenimientoReponse dto = new PlanMantenimientoReponse();
+
+    dto.setId(entity.getId());
+    dto.setTipoMantenimiento(entity.getTipoMantenimiento());
+    dto.setFrecuenciaDias(entity.getFrecuenciaDias());
+    dto.setDescripcion(entity.getDescripcion());
+    dto.setEstaActivo(entity.getEstaActivo());
+    dto.setUltimaEjecucion(entity.getUltimaEjecucion());
+    dto.setProximaEjecucion(entity.getProximaEjecucion());
+
+    if (entity.getActivo() != null) {
+        dto.setActivoId(entity.getActivo().getId());
     }
 
-    public EmpresaResponse mapEmpresaToResponse(Empresa empresa) {
-
-        return EmpresaResponse.builder()
-            .id(empresa.getId())
-            .nombre(empresa.getNombre())
-            .rut(empresa.getRut())
-            .emailContacto(empresa.getEmailContacto())
-            .telefono(empresa.getTelefono())
-            .direccion(empresa.getDireccion())
-            .activa(empresa.getActiva())
-            .tipoPlan(empresa.getTipoPlan())
-            .fechaInicioPlan(empresa.getFechaInicioPlan())
-            .fechaFinPlan(empresa.getFechaFinPlan())
-            .maxUsuarios(empresa.getMaxUsuarios())
-            .maxActivos(empresa.getMaxActivos())
-            .fechaCreacion(empresa.getFechaCreacion())
-            .fechaActualizacion(empresa.getFechaActualizacion())
-            .build();
-    }
-
-    public TipoActivoResponse mapTipoActivoResponse (TipoActivo tipoActivo){
-        
-        return TipoActivoResponse.builder()
-            .id(tipoActivo.getId())
-            .nombre(tipoActivo.getNombre())
-            .descripcion(tipoActivo.getDescripcion())
-            .vidaUtilReferencialMeses(tipoActivo.getVidaUtilReferencialMeses())
-            .empresa(tipoActivo.getEmpresa())
-            .build();
-    }
-
-    public UbicacionResponse mapUbicacionResponse (Ubicacion ubicacion){
-        
-        return UbicacionResponse.builder()
-            .id(ubicacion.getId())
-            .nombre(ubicacion.getNombre())
-            .descripcion(ubicacion.getDescripcion())
-            .direccion(ubicacion.getDireccion())
-            .empresa(ubicacion.getEmpresa())
-            .build();
-    }
-
-    public ProveedorResponse mapProeedorResponse (Proveedor proveedor){
-        
-        return ProveedorResponse.builder()
-            .id(proveedor.getId())
-            .nombre(proveedor.getNombre())
-            .rut(proveedor.getRut())
-            .contacto(proveedor.getContacto())
-            .telefono(proveedor.getTelefono())
-            .email(proveedor.getEmail())
-            .empresa(proveedor.getEmpresa())
-            .build();
-    }
-
-    public ActivoResponse mapActivoResponse (Activo activo){
-        
-        TipoActivoDTO tipoActivoDTO = TipoActivoDTO.builder()
-            .id(activo.getTipoActivo().getId())
-            .nombre(activo.getTipoActivo().getNombre())
-            .vidaUtilReferencialMeses(activo.getTipoActivo().getVidaUtilReferencialMeses())
-            .build();
-
-        UbicacionDTO ubicacionDTO = UbicacionDTO.builder()
-            .id(activo.getUbicacion().getId())
-            .nombre(activo.getUbicacion().getNombre())
-            .build();
-        
-        ProveedorDTO proveedorDTO = ProveedorDTO.builder()
-            .id(activo.getProveedor().getId())
-            .nombre(activo.getProveedor().getNombre())
-            .contacto(activo.getProveedor().getContacto())
-            .build();
-
-        EmpresaDTO empresaDTO = EmpresaDTO.builder()
-            .id(activo.getEmpresa().getId())
-            .rut(activo.getEmpresa().getRut())
-            .nombre(activo.getEmpresa().getNombre())
-            .telefono(activo.getEmpresa().getTelefono())
-            .emailContacto(activo.getEmpresa().getEmailContacto())
-            .tipoPlan(activo.getEmpresa().getTipoPlan())
-            .build();
-
-        return ActivoResponse.builder()
-            .id(activo.getId())
-            .codigoInterno(activo.getCodigoInterno())
-            .nombre(activo.getNombre())
-            .descripcion(activo.getDescripcion())
-            .marca(activo.getMarca())
-            .modelo(activo.getModelo())
-            .numeroSerie(activo.getNumeroSerie())
-            .fechaAdquisicion(activo.getFechaAdquisicion())
-            .valorAdquisicion(activo.getValorAdquisicion())
-            .vidaUtilMeses(activo.getVidaUtilMeses())
-            .estadoActual(activo.getEstadoActual())
-            .tipoActivo(tipoActivoDTO)
-            .ubicacion(ubicacionDTO)
-            .proveedor(proveedorDTO)
-            .empresa(empresaDTO)
-            .build();
-    }
-
-    public BodegaResponse mapBodegaResponse (Bodega bodega){
-
-        EmpresaDTO empresaDTO = EmpresaDTO.builder()
-            .id(bodega.getEmpresa().getId())
-            .rut(bodega.getEmpresa().getRut())
-            .nombre(bodega.getEmpresa().getNombre())
-            .telefono(bodega.getEmpresa().getTelefono())
-            .emailContacto(bodega.getEmpresa().getEmailContacto())
-            .tipoPlan(bodega.getEmpresa().getTipoPlan())
-            .build();
-        
-        return BodegaResponse.builder()
-            .id(bodega.getId())
-            .nombre(bodega.getNombre())
-            .ubicacionFisica(bodega.getUbicacionFisica())
-            .empresa(empresaDTO)
-            .build();
-    }
-
-    public MovimientoInventarioResponse mapMovimientoInventarioResponse (MovimientoInventario mInventario){
-        
-        return MovimientoInventarioResponse.builder()
-            .id(mInventario.getId())
-            .repuestoId(mInventario.getRepuesto().getId())
-            .tipo(mInventario.getTipo().toString())
-            .cantidad(mInventario.getCantidad())
-            .fecha(mInventario.getFecha())
-            .referencia(mInventario.getReferencia())
-            .build();
-    }
-
-    public RepuestoResponse mapRepuestoResponse(Repuesto repuesto) {
-
-        RepuestoResponse response = new RepuestoResponse();
-
-        response.setId(repuesto.getId());
-        response.setCodigo(repuesto.getCodigo());
-        response.setNombre(repuesto.getNombre());
-        response.setDescripcion(repuesto.getDescripcion());
-        response.setCostoUnitario(repuesto.getCostoUnitario());
-        response.setStockMinimo(repuesto.getStockMinimo());
-        response.setActivo(repuesto.getActivo());
-
-        return response;
-    }
-
-    public HistorialEstadoActivoResponse mapHistorialEstadoActivoResponse(HistorialEstadoActivo hEstadoActivo) {
-
-        HistorialEstadoActivoResponse hEstadoActivoResponse = new HistorialEstadoActivoResponse();
-
-        hEstadoActivoResponse.setId(hEstadoActivo.getId());
-        hEstadoActivoResponse.setEstado(hEstadoActivo.getEstado());
-        hEstadoActivoResponse.setFecha(hEstadoActivo.getFecha());
-        hEstadoActivoResponse.setComentario(hEstadoActivo.getComentario());       
-
-        return hEstadoActivoResponse;
-    }
-
-    public OrdenMantenimientoResponse mapOrdenMantenimientoResponse(OrdenMantenimiento oMantenimiento) {
-
-        OrdenMantenimientoResponse oMantenimientoResponse = new OrdenMantenimientoResponse();
-
-        oMantenimientoResponse.setId(oMantenimiento.getId());
-        oMantenimientoResponse.setFechaProgramada(oMantenimiento.getFechaProgramada());
-        oMantenimientoResponse.setFechaEjecucion(oMantenimiento.getFechaEjecucion());
-        oMantenimientoResponse.setTipoMantenimiento(oMantenimiento.getTipoMantenimiento());
-        oMantenimientoResponse.setEstado(oMantenimiento.getEstado());
-        oMantenimientoResponse.setCosto(oMantenimiento.getCosto());
-        oMantenimientoResponse.setObservaciones(oMantenimiento.getObservaciones());
-        oMantenimientoResponse.setActivoId(oMantenimiento.getActivo().getId());
-        oMantenimientoResponse.setUsuarioId(oMantenimiento.getUsuario().getId());
-              
-
-        return oMantenimientoResponse;
-    }
-
-    public OrdenRepuestoResponse mapOrdenRepuestoResponse(OrdenRepuesto oRepuesto) {
-
-        OrdenRepuestoResponse ordenRepuestoResponse = new OrdenRepuestoResponse();
-
-        ordenRepuestoResponse.setId(oRepuesto.getId());
-        ordenRepuestoResponse.setOrdenId(oRepuesto.getOrden().getId());
-        ordenRepuestoResponse.setRepuestoId(oRepuesto.getRepuesto().getId());
-        ordenRepuestoResponse.setCantidad(oRepuesto.getCantidad());
-        ordenRepuestoResponse.setCostoUnitario(oRepuesto.getCostoUnitario());
-        ordenRepuestoResponse.setCostoTotal(oRepuesto.getCostoTotal());             
-
-        return ordenRepuestoResponse;
-    }
-
-    public PlanMantenimientoReponse mapPlanMantenimientotoResponse(PlanMantenimiento entity) {
-
-        PlanMantenimientoReponse dto = new PlanMantenimientoReponse();
-
-        dto.setId(entity.getId());
-        dto.setTipoMantenimiento(entity.getTipoMantenimiento());
-        dto.setFrecuenciaDias(entity.getFrecuenciaDias());
-        dto.setDescripcion(entity.getDescripcion());
-        dto.setEstaActivo(entity.getEstaActivo());
-        dto.setUltimaEjecucion(entity.getUltimaEjecucion());
-        dto.setProximaEjecucion(entity.getProximaEjecucion());
-
-        if (entity.getActivo() != null) {
-            dto.setActivoId(entity.getActivo().getId());
-        }
-
-        return dto;
-    }
+    return dto;
+  }
 
 }

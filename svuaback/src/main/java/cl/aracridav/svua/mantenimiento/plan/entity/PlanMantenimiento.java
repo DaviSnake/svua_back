@@ -1,6 +1,6 @@
 package cl.aracridav.svua.mantenimiento.plan.entity;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import cl.aracridav.svua.inventario.activo.entity.Activo;
 import cl.aracridav.svua.shared.entity.BaseEntity;
@@ -34,10 +34,10 @@ public class PlanMantenimiento extends BaseEntity {
     private Boolean estaActivo;
 
     @Column(name = "ultima_ejecucion")
-    private LocalDate ultimaEjecucion;
+    private LocalDateTime ultimaEjecucion;
 
     @Column(name = "proxima_ejecucion")
-    private LocalDate proximaEjecucion;
+    private LocalDateTime proximaEjecucion;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_activo", nullable = false, updatable = false)

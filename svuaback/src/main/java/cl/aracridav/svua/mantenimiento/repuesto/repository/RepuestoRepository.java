@@ -1,7 +1,8 @@
 package cl.aracridav.svua.mantenimiento.repuesto.repository;
 
-import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -11,7 +12,7 @@ import cl.aracridav.svua.mantenimiento.repuesto.entity.Repuesto;
 @Repository
 public interface RepuestoRepository extends JpaRepository<Repuesto, Long> {
 
-    List<Repuesto> findByEmpresa(Empresa empresa);
+    Page<Repuesto> findByEmpresa(Empresa empresa, Pageable pegable);
 
     boolean existsByCodigoAndEmpresa(String codigo, Empresa empresa);
 

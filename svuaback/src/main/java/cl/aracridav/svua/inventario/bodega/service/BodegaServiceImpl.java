@@ -1,7 +1,9 @@
 package cl.aracridav.svua.inventario.bodega.service;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import cl.aracridav.svua.empresa.entity.Empresa;
@@ -46,17 +48,32 @@ public class BodegaServiceImpl implements BodegaService {
     }
 
     @Override
-    public List<BodegaResponse> listar() {
+    public Page<BodegaResponse> listar(Pageable pegeable) {
 
+        Page<Bodega> bodegas = Page.empty();
+        
         Long empresaId = SecurityUtils.getEmpresaId();
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+        boolean esSuperAdmin = auth.getAuthorities().stream()
+            .anyMatch(a -> a.getAuthority().equals("ROLE_SUPER_ADMIN"));
+        
+        boolean esAdminEmpresa = auth.getAuthorities().stream()
+            .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN_EMPRESA"));
 
         Empresa empresa = empresaRepository.findById(empresaId)
             .orElseThrow(() -> new BusinessException("Empresa no encontrada"));
 
-        return repository.findByEmpresaId(empresa.getId())
-            .stream()
-            .map(generalMapper::mapBodegaResponse)
-            .toList();
+        if (esSuperAdmin) {
+            bodegas = repository.findAll(pegeable);
+        }
+
+        if (esAdminEmpresa) {
+            bodegas = repository.findByEmpresaId(empresa.getId(), pegeable);
+        }
+
+        return bodegas.map(generalMapper::mapBodegaResponse);
     }
 
     @Override

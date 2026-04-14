@@ -17,11 +17,13 @@ public enum Permiso {
     TIPO_ACTIVO_CREATE,
     TIPO_ACTIVO_UPDATE,
     TIPO_ACTIVO_DELETE,
+    TIPO_ACTIVO_VIEW,
 
     // Ubicación
     UBICACION_CREATE,
     UBICACION_UPDATE,
     UBICACION_DELETE,
+    UBICACION_VIEW,
 
     // Bodega
     BODEGA_CREATE,

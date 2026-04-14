@@ -1,6 +1,7 @@
 package cl.aracridav.svua.usuario.service;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import cl.aracridav.svua.auth.dto.request.ChangePasswordRequest;
 import cl.aracridav.svua.usuario.dto.request.RegisterRequest;
@@ -9,14 +10,14 @@ import cl.aracridav.svua.usuario.dto.response.UsuarioResponse;
 
 public interface UsuarioService {
     
-    public UsuarioResponse registrarUsuario(RegisterRequest request, Long empresaId);
+    public UsuarioResponse registrarUsuario(RegisterRequest request);
 
-    public UsuarioResponse actualizarUsuario(Long empresaId, Long usuarioId, UpdateUsuarioRequest request);
+    public UsuarioResponse actualizarUsuario(Long usuarioId, UpdateUsuarioRequest request);
     
-    public void eliminarUsuario(Long empresaId, Long usuarioId);
+    public void eliminarUsuario(Long usuarioId);
 
-    public void cambiarPassword(Long empresaId, Long usuarioId, ChangePasswordRequest request);
+    public void cambiarPassword(Long usuarioId, ChangePasswordRequest request);
 
-    public List<UsuarioResponse> listarUsuarios();
+    public Page<UsuarioResponse> listarUsuarios(Pageable pageable);
 
 }
